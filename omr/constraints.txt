@@ -1,4 +1,4 @@
-# Initial compatibility candidates for Intel macOS; validate after install.
+# Versions shipping macOS x86_64 and arm64 cp311 wheels; validated on Intel macOS.
 torch==2.2.2
 torchvision==0.17.2
 numpy==1.26.4

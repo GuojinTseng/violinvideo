@@ -1,7 +1,7 @@
 #!/bin/zsh
 set -eu
 cd "${0:A:h}"
-export PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin"
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin"
 echo "将使用百炼 Qwen3-ASR-Flash 处理未完成的课程，上传音频并按账户标准计费。"
 echo "已有结果会跳过。遇到账户欠费时停止新提交。"
 mkdir -p data/bailian

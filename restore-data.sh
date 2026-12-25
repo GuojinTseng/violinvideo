@@ -3,6 +3,7 @@
 # 不会改动个人学习记录（study.json、universe-edits.json、course-scores/）。
 set -eu
 cd "${0:A:h}"
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 if [[ ! -d videos ]] || ! ls videos | grep -q '\.mp4$'; then
   print -u2 "未找到 videos/*.mp4。视频不随仓库分发，请先按 README 放入 videos/ 后重试。"

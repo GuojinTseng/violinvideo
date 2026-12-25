@@ -6,6 +6,8 @@
 # 已有文件会跳过；删除对应文件可单独重建。
 set -eu
 cd "${0:A:h}"
+# Apple Silicon 的 Homebrew 在 /opt/homebrew/bin，Intel 在 /usr/local/bin
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 WHISPER_VERSION="v1.8.2"
 WHISPER_REPO="https://github.com/ggml-org/whisper.cpp.git"
@@ -62,9 +64,17 @@ fi
 
 if [[ ! -d deps/opencc ]]; then
   require_network pypi.org
+  if ! command -v python3 >/dev/null; then
+    print -u2 "缺少 python3，请先安装 Python 3（建议 3.11 及以上）。"
+    exit 1
+  fi
   print "安装 OpenCC Python $OPENCC_VERSION 到 deps/……"
   mkdir -p deps
-  python3 -m pip install --quiet --disable-pip-version-check --no-deps --target deps "opencc-python-reimplemented==$OPENCC_VERSION"
+  # 用临时 venv 中的 pip 安装，避免 Homebrew Python 的 externally-managed 限制
+  venv="$(mktemp -d)"
+  python3 -m venv "$venv"
+  "$venv/bin/python" -m pip install --quiet --disable-pip-version-check --no-deps --target deps "opencc-python-reimplemented==$OPENCC_VERSION"
+  rm -rf "$venv"
 else
   print "已存在 deps/opencc，跳过安装。"
 fi

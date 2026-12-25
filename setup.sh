@@ -4,6 +4,23 @@
 # 用法：./setup.sh [--skip-omr]
 set -eu
 cd "${0:A:h}"
+# Apple Silicon 的 Homebrew 在 /opt/homebrew/bin，Intel 在 /usr/local/bin
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+
+if [[ "$(uname -s)" != Darwin ]]; then
+  print -u2 "弦间仅支持 macOS。"
+  exit 1
+fi
+for tool in python3 git curl cmake; do
+  if ! command -v "$tool" >/dev/null; then
+    print -u2 "缺少 $tool，请先安装（可用 brew install $tool）。"
+    exit 1
+  fi
+done
+if ! command -v xcrun >/dev/null; then
+  print -u2 "缺少 Xcode 命令行工具，请先运行 xcode-select --install。"
+  exit 1
+fi
 
 skip_omr=false
 for arg in "$@"; do

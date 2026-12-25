@@ -87,7 +87,7 @@
 
 `videos/` 不随仓库分发，请自行放入。其余被 `.gitignore` 排除的内容都能下载、编译或用脚本重建。
 
-环境：macOS、Xcode 命令行工具（`swiftc`）、Python 3.11 及以上、`ffmpeg`/`ffprobe`、`git`；首次恢复引擎和 Page-OMR 还需 `cmake` 与网络。在项目根目录执行：
+环境：macOS（Intel 与 Apple Silicon 均可，脚本在本机编译原生架构）、Xcode 命令行工具（`swiftc`）、Python 3.11（Page-OMR 要求 3.11，可用 `brew install python@3.11`；其余脚本 3.11 及以上）、`ffmpeg`/`ffprobe`、`git`；首次恢复引擎和 Page-OMR 还需 `cmake` 与网络。脚本会自动把 Homebrew 的 `/opt/homebrew/bin`（Apple Silicon）与 `/usr/local/bin`（Intel）加入 PATH。在项目根目录执行：
 
 ```sh
 ./setup.sh            # 编译启动器、准备转写引擎、安装 Page-OMR；videos/ 已就位时重建派生数据
@@ -108,6 +108,8 @@
 | `data/sub/`（本地 Whisper 逐段转写） | `python3 transcribe.py`（需要 `videos/` 与 `engine/`） |
 | `data/study.json`、`data/universe-edits.json`、`data/course-scores/` | 个人学习记录，不入库也不可重建；首次启动自动创建 `study.json`，其余请从备份恢复 |
 | `data/server.log`、`data/server.pid`、各类缓存 | 运行时自动生成 |
+
+芯片适配：`macos/build.sh` 与 `engine/setup-engine.sh` 都在本机编译原生架构（Apple Silicon 生成 arm64，Intel 生成 x86_64），Whisper 模型与字幕数据与架构无关；Page-OMR 固定的依赖均有 arm64 wheel。目前整机恢复只在 Intel Mac 上验证过，Apple Silicon 尚未实测。
 
 `data/bailian/qwen3-asr-flash-filetrans/` 是播放器使用的 310 课字幕（约 3 MB），重新生成需要付费的阿里云百炼 API，因此保留入库，拉取后无需联网即可显示字幕。依赖视频的派生数据在放入 `videos/` 后运行 `zsh restore-data.sh` 一次重建；该脚本不会覆盖个人学习记录。`data/video-health*.json` 与 `data/视频健康检查.md` 是一次性检查报告，不在运行或构建流程中使用。
 

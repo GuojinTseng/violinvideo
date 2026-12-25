@@ -3,6 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 ROOT="$PWD"
+# Apple Silicon 的 Homebrew 在 /opt/homebrew/bin，Intel 在 /usr/local/bin
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 export PIP_CACHE_DIR="$ROOT/.cache/pip"
 export HF_HOME="$ROOT/.cache/huggingface"
 export PIP_DISABLE_PIP_VERSION_CHECK=1
@@ -10,6 +12,10 @@ export PIP_REQUIRE_VIRTUALENV=true
 export CUDA_VISIBLE_DEVICES=""
 
 if [[ ! -x .venv/bin/python ]]; then
+    if ! command -v python3.11 >/dev/null; then
+        echo "需要 Python 3.11。Apple Silicon 可用 brew install python@3.11 安装后重试。" >&2
+        exit 1
+    fi
     python3.11 -m venv --system-site-packages .venv
 fi
 PY="$ROOT/.venv/bin/python"
