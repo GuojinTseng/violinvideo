@@ -83,6 +83,34 @@
 - 启动器在独立会话中运行本地 Python 服务，进程号保存在 `data/server.pid`，仅监听 127.0.0.1:18310。关闭窗口不停止服务。双击「停止本地服务.command」可退出。诊断日志在 `data/server.log`。
 - 启动器从 /opt/homebrew/bin、/usr/local/bin 或系统路径查找 Python 3，建议使用 3.11 及以上。前端使用浏览器 HTML5 视频和 Web Audio。开发时可在项目根目录执行 `VIOLIN_PORT=18311 VIOLIN_STATE=data/test.json python3 server.py`，此时字幕目录仍与正式应用共享。
 
+## 从源码恢复（新机器）
+
+`videos/` 不随仓库分发，请自行放入。其余被 `.gitignore` 排除的内容都能下载、编译或用脚本重建。
+
+环境：macOS、Xcode 命令行工具（`swiftc`）、Python 3.11 及以上、`ffmpeg`/`ffprobe`、`git`；首次恢复引擎和 Page-OMR 还需 `cmake` 与网络。在项目根目录执行：
+
+```sh
+./setup.sh            # 编译启动器、准备转写引擎、安装 Page-OMR；videos/ 已就位时重建派生数据
+./setup.sh --skip-omr # 暂不安装 Page-OMR
+```
+
+各步骤也可单独运行：
+
+| 被忽略的内容 | 恢复方式 |
+| --- | --- |
+| `弦间.app`、`弦间-旧启动器.app`、`macos/build/` | `zsh macos/build.sh` 用 `macos/main.swift` 与 `launcher.applescript` 重新编译并安装到根目录 |
+| `engine/whisper-cli`、`engine/model.bin`、`engine/deps/` | `zsh engine/setup-engine.sh` 从 whisper.cpp v1.8.2 编译命令行、从 Hugging Face 下载并校验 `ggml-small-q5_1.bin`（SHA-256）、用 pip 安装 OpenCC 0.1.7 |
+| `omr/upstream/`、`omr/.venv/`、`omr/.cache/`、`omr/results/` | `bash omr/setup-page-omr.sh --sample` 克隆上游、安装依赖、下载权重并跑示例，见 `omr/README.md` |
+| `data/library.json`、`data/thumbs/` | `python3 catalog.py`（需要 `videos/*.mp4` 与 ffmpeg） |
+| `data/course-brain.sqlite3`、`data/universe.json` | `python3 build_universe.py` |
+| `data/deep-reading.sqlite3` | `python3 deep_read.py` |
+| `data/SRT/`、`data/字幕检查.csv`、`data/弦间-Qwen3字幕*.zip` | `python3 export_subtitles.py` |
+| `data/sub/`（本地 Whisper 逐段转写） | `python3 transcribe.py`（需要 `videos/` 与 `engine/`） |
+| `data/study.json`、`data/universe-edits.json`、`data/course-scores/` | 个人学习记录，不入库也不可重建；首次启动自动创建 `study.json`，其余请从备份恢复 |
+| `data/server.log`、`data/server.pid`、各类缓存 | 运行时自动生成 |
+
+`data/bailian/qwen3-asr-flash-filetrans/` 是播放器使用的 310 课字幕（约 3 MB），重新生成需要付费的阿里云百炼 API，因此保留入库，拉取后无需联网即可显示字幕。依赖视频的派生数据在放入 `videos/` 后运行 `zsh restore-data.sh` 一次重建；该脚本不会覆盖个人学习记录。`data/video-health*.json` 与 `data/视频健康检查.md` 是一次性检查报告，不在运行或构建流程中使用。
+
 ## 开源组件
 
 除 Lucide 外，以下组件仅用于前期制作和整理。播放器的本地服务只依赖 Python 标准库。

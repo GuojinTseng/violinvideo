@@ -22,3 +22,11 @@ cat >macos/build/弦间.app/Contents/Info.plist <<'PLIST'
 </dict></plist>
 PLIST
 codesign --force --deep --sign - macos/build/弦间.app
+
+# 安装到项目根目录供双击启动（根目录 *.app 是构建产物，不入库）
+rm -rf 弦间.app
+cp -R macos/build/弦间.app 弦间.app
+
+# 旧版 AppleScript 启动器由根目录的 launcher.applescript 编译而来
+rm -rf 弦间-旧启动器.app
+osacompile -o 弦间-旧启动器.app launcher.applescript

@@ -16,15 +16,22 @@ node_modules/
 macos/build/
 *.app/
 
-# 运行时数据与用户个人数据（进度、笔记、字幕、数据库、日志、进程号）
-data/
+# 运行时数据、个人数据与派生报告（恢复方式见 README「从源码恢复」）
+data/*
+# 播放器字幕快照：重新生成需付费 API，体积约 3 MB，保留入库
+!data/bailian
+data/bailian/*
+!data/bailian/qwen3-asr-flash-filetrans
 *.log
 *.pid
 
-# 大体积媒体与二进制模型
+# 大体积媒体与二进制模型；engine/ 内只保留许可与安装脚本，其余由 engine/setup-engine.sh 恢复
 videos/
-engine/
+engine/*
+!engine/setup-engine.sh
+!engine/whisper.LICENSE
 
-# 第三方克隆仓库（自带 .git）与生成结果
+# 第三方克隆仓库（omr/setup-page-omr.sh 克隆）、缓存与生成结果
 omr/upstream/
 omr/results/
+omr/.cache/
