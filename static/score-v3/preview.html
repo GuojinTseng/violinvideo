@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>弦间 · V3 只读预览</title>
+<link rel="stylesheet" href="/score-v3/preview.css">
+</head>
+<body>
+<main>
+<header><a href="/">← 返回弦间（旧版）</a><h1>乐谱草稿检查</h1><p>V3 开发预览 · 只读取原稿，不修改或自动保存。</p></header>
+<section class="actions">
+<a href="/score-v3/storage-test">存储验收</a><a href="/score-v3/render-test">渲染对照</a><a href="/score-v3/layout-test">排版命中</a>
+<button id="legacy">读取本浏览器的旧草稿</button>
+<label>打开 JSON 副本 <input id="file" type="file" accept=".json,application/json"></label>
+<button id="backup" disabled>导出原始副本</button>
+</section>
+<p id="status" role="status" aria-live="polite">请选择草稿。此入口暂不提供编辑与播放。</p>
+<section id="content" hidden>
+<div class="nav"><button id="prev">上一小节</button><label>小节 <input id="measure" type="number" min="1" value="1"></label><span id="total"></span><button id="next">下一小节</button></div>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>谱表</th><th>声部</th><th>音高</th><th>拍位置</th><th>时值</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="empty" hidden>该小节没有已识别事件；这不代表已确认的休止。</p>
+</section>
+</main>
+<script type="module" src="/score-v3/preview.js"></script>
+</body>
+</html>

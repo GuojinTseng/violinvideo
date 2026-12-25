@@ -1,0 +1,121 @@
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.010s
+
+OK
+python exit=0
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.136s
+
+OK
+contract exit=0
+(node:47421) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guojintseng/Guojin-Dev/ViolinVideo/static/score-editor.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guojintseng/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Bach benchmark: correct the 18th bar with a dotted quarter and remove duplicate (117.156461ms)
+✔ pitch editing, fractional timing, and draft reload (14.146019ms)
+✔ violin annotations preserve OMR note and review state, survive export and undo (20.461101ms)
+✔ annotation signs render in staff layer; personal text is escaped; can hide marks (15.708252ms)
+✔ staff SVG has intrinsic dimensions and preserves minimum readable width (3.851387ms)
+✔ staff draws recognized key signature, stacked meter and only necessary accidentals (3.752627ms)
+✔ original slurs load from recognition tokens and are separate from practice plans (11.673509ms)
+✔ tie flags render independently from original slurs and practice marks (0.659412ms)
+✔ pitch name input supports printed accidentals and preserves enharmonic spelling (4.367805ms)
+✔ manual stem and flag directions persist, preserve pitch and duration, and support undo (2.972625ms)
+✔ recognized beams render primary and secondary connections, then can be split and joined independently of slurs (22.080406ms)
+✔ long primary beam contains alternating secondary and tertiary groups; direction conflict never breaks topology (1.692062ms)
+✔ chord events share one stem and one beam edge, no matter which notehead is selected (1.42945ms)
+✔ unpaired inner hooks can flip without affecting primary beam or duration (1.828614ms)
+✔ gaps, long values, different voice/staff/bar, grace and incompatible chord durations never create accidental beams (0.946448ms)
+✔ systematic combinations of 1–3 beam levels and mixed directions retain all valid connections (118.480762ms)
+✔ deleting one chord head preserves the rhythmic event's beam; removing the whole event breaks it (0.490008ms)
+✔ beam count handles dotted values, tuplets and original tokens after a non-rhythm edit (0.308918ms)
+✔ two overlapping voices retain independent beams and automatically choose opposite sides (0.639557ms)
+✔ adjacent bars retain a beam and render continuation strokes, with undo and review invalidation (2.136497ms)
+✔ confirmed rest beam is explicit, drawn as a rest without adding playable notes, invalidated when gap changes (3.115836ms)
+✔ grace events at the same onset have ordered separate heads and may beam independently of main note (1.243641ms)
+✔ mixed directions stay connected when feasible; impossible geometry falls back with warning (1.45012ms)
+✔ feathered beam varies spacing and saves without changing rhythm (0.877927ms)
+✔ cross-staff connection shares one coordinate system and supports independent directions (1.932894ms)
+✔ multiple short-beam levels can be adjusted independently (1.340322ms)
+✔ multi-head correction: add two at once, change group rhythm once, transpose/delete and undo/reload (5.534858ms)
+✔ four-head un-beamed chord has one stem, offsets seconds, supports marks and independent accidental columns (1.42377ms)
+✔ splitting canonical chord head preserves beam and slur on surviving head; merge and copy are reversible (1.222171ms)
+✔ explicit grace chord and cross-staff chord stay distinct from independent simultaneous voices (1.955092ms)
+(node:47422) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guojintseng/Guojin-Dev/ViolinVideo/static/score-editor.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guojintseng/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ cross-measure bow group allocates amount proportional to note length and can be manually overridden (16.833371ms)
+✔ exact phrase range includes partial bars; expressive curves and legato preserve pitch and timing (3.821902ms)
+✔ tempo-aligned practice: chord/rest exclusion, signed cents and relative volume, persistence and repeated issues (4.056865ms)
+(node:47423) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guojintseng/Guojin-Dev/ViolinVideo/static/score-editor.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guojintseng/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ A442 and exactly pure open-string fifths, octaves, spelling (2.881036ms)
+✔ playback preserves duration, silent gaps, chords, tie duration and meter changes (7.843481ms)
+✔ Bach benchmark uses all recognized notes and original 3/4 meter (11.19538ms)
+✔ sample oscillator playback rate targets exact frequency and stops/cleans (1.003648ms)
+(node:47424) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guojintseng/Guojin-Dev/ViolinVideo/static/score-v3/domain/document.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guojintseng/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ empty document has one stable empty bar and independent immutable snapshot (12.0449ms)
+✔ hard reference failures block the live graph and preserve input (8.927441ms)
+✔ nested containment cannot loop; quarantined relationship stays outside live graph (6.192045ms)
+✔ read-only index keeps separate event identity and exact timing (5.058419ms)
+✔ required unknown extension is preserved but cannot grant edit support (2.688285ms)
+✔ asset evidence must not claim postprocessed kern is model raw (1.142478ms)
+✔ invalid graph input cannot throw during open: malformed, sparse, future version, derived fields (2.284978ms)
+✔ existing Bach candidate heads retain independent IDs; rests may not own heads (3.830441ms)
+✔ grace position is anchored independently of the main time axis (2.394467ms)
+✔ cross-part voice, dangling mark scope and source box fail without rewriting data (2.179735ms)
+✔ retired identity cannot become live; detached practice may retain historic target (2.221895ms)
+✔ registry covers every declared event, mark and relation kind (0.757391ms)
+✔ independent reference schema agrees on representative valid and invalid shapes (233.358292ms)
+(node:47425) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guojintseng/Guojin-Dev/ViolinVideo/static/score-v3/fraction.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guojintseng/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ canonical nonnegative fractions and invalid inputs (4.252586ms)
+✔ exact arithmetic beyond number precision, repeated split/merge (9.465164ms)
+✔ dotted durations, nested tuplet factors and exact bypass (0.670895ms)
+(node:47426) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guojintseng/Guojin-Dev/ViolinVideo/static/score-v3/adapters/legacy-migration.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guojintseng/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ inspect known legacy, candidate, future version, malformed and exchange files without guessing (17.330299ms)
+✔ whole Bach page: every candidate head maps, including duplicate; source archive byte-identical (257.411128ms)
+✔ V2 user intent: explicit links, confirmation scope, notes and original archive (39.814783ms)
+✔ preserve timing conflict, duplicate IDs and malformed event without upgrading confirmation (18.081165ms)
+✔ missing original, empty draft and future format remain recoverable and read-only (10.661003ms)
+✔ portable package restores exact legacy bytes, independent snapshot and missing original report (122.00322ms)
+✔ corrected Bach fixture migrates all 214 verified notes with independent reference match (156.476636ms)
+✔ explicit chord preserves head identities, independent voices do not merge (29.361952ms)
+✔ tie requires both unique flags and existing exact contiguous pitches (32.948639ms)
+(node:47436) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guojintseng/Guojin-Dev/ViolinVideo/static/score-v3/adapters/project-package.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guojintseng/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ backup opens in another process with no original file dependency and preserves BOM bytes (267.250023ms)
+(node:47427) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guojintseng/Guojin-Dev/ViolinVideo/static/score-v3/preview-data.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guojintseng/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ fixture and benchmark hashes remain unchanged (7.183269ms)
+✔ fixed OMR benchmark inputs remain read-only; preserve 215/44 candidates (8.835908ms)
+✔ read only storage, traverse bars, and export/reopen original bytes (5.83645ms)
+✔ old export, empty page, corruption, unsupported version (2.863317ms)
+✔ preview does not interpret a v3 object or a wrapped unknown format as legacy (0.405916ms)
+ℹ tests 68
+ℹ suites 0
+ℹ pass 68
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1229.247353
+node exit=0

@@ -1,0 +1,7 @@
+27d374b1faa3fcfacffeff8592cb63c37e3fca2ef69bed530491a16d64f32e63  docs/score-v3/fixtures/damaged.json
+e3d1aa5a6d2789e7c701d0b0a8ef280126810d17becc600ed443b3d68010571c  docs/score-v3/fixtures/empty.json
+08f2bf1cb372f84bd4d39f4645a3f862053a3b41630dd39285007b9790098bb5  docs/score-v3/fixtures/old-autosave.json
+201e25c5e8fcd4c9761d730cf1cd6938a61dbc1be88fccae2935e72193bb8c7b  docs/score-v3/fixtures/old-v2.json
+48ef73da9b87fb4f88f87f93a773491a7aee07b719e2ed066c9d843613c6ee9a  docs/score-v3/fixtures/unknown-version.json
+18b766f5e13124b628aa031904f86b31fb60a583cc1d73b808a11e1909973793  omr/benchmark/bach-bwv1006-menuet1-system3.result.json
+756cf4b00b4cd7744f3453888b2d95903ec2b0386b3e102d2ac73d3427e17810  omr/benchmark/bach-bwv1006-menuet1.result.json

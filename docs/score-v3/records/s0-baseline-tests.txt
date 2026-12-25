@@ -1,0 +1,73 @@
+>>> python3 docs/score-v3/check_contract.py
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.137s
+
+OK
+exit=0
+>>> python3 -m unittest test_score_api
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.004s
+
+OK
+exit=0
+>>> node --test test_score_editor.mjs test_score_planning.mjs test_score_playback.mjs
+(node:23198) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guojintseng/Guojin-Dev/ViolinVideo/static/score-editor.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guojintseng/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Bach benchmark: correct the 18th bar with a dotted quarter and remove duplicate (110.252958ms)
+✔ pitch editing, fractional timing, and draft reload (14.123496ms)
+✔ violin annotations preserve OMR note and review state, survive export and undo (21.079711ms)
+✔ annotation signs render in staff layer; personal text is escaped; can hide marks (16.370625ms)
+✔ staff SVG has intrinsic dimensions and preserves minimum readable width (3.882829ms)
+✔ staff draws recognized key signature, stacked meter and only necessary accidentals (4.031482ms)
+✔ original slurs load from recognition tokens and are separate from practice plans (11.480713ms)
+✔ tie flags render independently from original slurs and practice marks (0.706215ms)
+✔ pitch name input supports printed accidentals and preserves enharmonic spelling (4.552377ms)
+✔ manual stem and flag directions persist, preserve pitch and duration, and support undo (2.476546ms)
+✔ recognized beams render primary and secondary connections, then can be split and joined independently of slurs (22.052191ms)
+✔ long primary beam contains alternating secondary and tertiary groups; direction conflict never breaks topology (1.66074ms)
+✔ chord events share one stem and one beam edge, no matter which notehead is selected (1.468891ms)
+✔ unpaired inner hooks can flip without affecting primary beam or duration (1.750755ms)
+✔ gaps, long values, different voice/staff/bar, grace and incompatible chord durations never create accidental beams (0.882288ms)
+✔ systematic combinations of 1–3 beam levels and mixed directions retain all valid connections (114.905707ms)
+✔ deleting one chord head preserves the rhythmic event's beam; removing the whole event breaks it (0.472089ms)
+✔ beam count handles dotted values, tuplets and original tokens after a non-rhythm edit (0.283612ms)
+✔ two overlapping voices retain independent beams and automatically choose opposite sides (0.769238ms)
+✔ adjacent bars retain a beam and render continuation strokes, with undo and review invalidation (2.192166ms)
+✔ confirmed rest beam is explicit, drawn as a rest without adding playable notes, invalidated when gap changes (2.822613ms)
+✔ grace events at the same onset have ordered separate heads and may beam independently of main note (0.988249ms)
+✔ mixed directions stay connected when feasible; impossible geometry falls back with warning (1.30664ms)
+✔ feathered beam varies spacing and saves without changing rhythm (1.104119ms)
+✔ cross-staff connection shares one coordinate system and supports independent directions (2.195517ms)
+✔ multiple short-beam levels can be adjusted independently (3.505573ms)
+✔ multi-head correction: add two at once, change group rhythm once, transpose/delete and undo/reload (4.291946ms)
+✔ four-head un-beamed chord has one stem, offsets seconds, supports marks and independent accidental columns (1.504951ms)
+✔ splitting canonical chord head preserves beam and slur on surviving head; merge and copy are reversible (1.079831ms)
+✔ explicit grace chord and cross-staff chord stay distinct from independent simultaneous voices (1.851422ms)
+(node:23199) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guojintseng/Guojin-Dev/ViolinVideo/static/score-editor.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guojintseng/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ cross-measure bow group allocates amount proportional to note length and can be manually overridden (14.223027ms)
+✔ exact phrase range includes partial bars; expressive curves and legato preserve pitch and timing (3.06731ms)
+✔ tempo-aligned practice: chord/rest exclusion, signed cents and relative volume, persistence and repeated issues (3.504892ms)
+(node:23200) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guojintseng/Guojin-Dev/ViolinVideo/static/score-editor.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guojintseng/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ A442 and exactly pure open-string fifths, octaves, spelling (3.269378ms)
+✔ playback preserves duration, silent gaps, chords, tie duration and meter changes (5.857881ms)
+✔ Bach benchmark uses all recognized notes and original 3/4 meter (10.3849ms)
+✔ sample oscillator playback rate targets exact frequency and stops/cleans (0.781375ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 606.452406
+exit=0

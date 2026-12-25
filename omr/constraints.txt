@@ -1,0 +1,5 @@
+# Initial compatibility candidates for Intel macOS; validate after install.
+torch==2.2.2
+torchvision==0.17.2
+numpy==1.26.4
+transformers==4.56.2

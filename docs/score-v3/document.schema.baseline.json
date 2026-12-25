@@ -1,0 +1,1545 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "弦间校对稿 v3 草案",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 3
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "score": {
+      "$ref": "#/$defs/score"
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "pages": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "asset": {
+                "type": "string"
+              },
+              "number": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "asset",
+              "number"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "runs": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "pages": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              },
+              "rawAsset": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "pages",
+              "rawAsset"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "regions": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/region"
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "region": {
+                "$ref": "#/$defs/id"
+              },
+              "target": {
+                "$ref": "#/$defs/id"
+              },
+              "run": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "required": [
+              "region",
+              "target"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "pages",
+        "runs",
+        "regions",
+        "links"
+      ],
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "origin": {
+            "enum": [
+              "recognition",
+              "manual",
+              "migration"
+            ]
+          },
+          "lastEdit": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "origin",
+          "lastEdit"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "pending": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "formerTargets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "minItems": 0,
+            "uniqueItems": true
+          },
+          "raw": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "reason",
+          "formerTargets",
+          "raw"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "review": {
+      "type": "object",
+      "properties": {
+        "issues": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/issue"
+          }
+        },
+        "confirmations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "measure": {
+                "$ref": "#/$defs/id"
+              },
+              "scope": {
+                "enum": [
+                  "rhythm",
+                  "notation"
+                ]
+              },
+              "revision": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "measure",
+              "scope",
+              "revision"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "issues",
+        "confirmations"
+      ],
+      "additionalProperties": false
+    },
+    "practice": {
+      "$ref": "#/$defs/practice"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "revision",
+    "score",
+    "evidence",
+    "provenance",
+    "pending",
+    "review",
+    "practice"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,95}$"
+    },
+    "fraction": {
+      "type": "object",
+      "properties": {
+        "num": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "den": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        }
+      },
+      "required": [
+        "num",
+        "den"
+      ],
+      "additionalProperties": false
+    },
+    "time": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "time"
+        },
+        "measure": {
+          "$ref": "#/$defs/id"
+        },
+        "offset": {
+          "$ref": "#/$defs/fraction"
+        },
+        "side": {
+          "enum": [
+            "before",
+            "after"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "measure",
+        "offset",
+        "side"
+      ],
+      "additionalProperties": false
+    },
+    "boundary": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "boundary"
+        },
+        "measure": {
+          "$ref": "#/$defs/id"
+        },
+        "side": {
+          "enum": [
+            "left",
+            "right"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "measure",
+        "side"
+      ],
+      "additionalProperties": false
+    },
+    "anchor": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/time"
+        },
+        {
+          "$ref": "#/$defs/boundary"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "event"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "head"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "scope": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "score"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "staff"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "voice"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "part"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "measure": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "length": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/fraction"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mode": {
+          "enum": [
+            "regular",
+            "pickup",
+            "irregular",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "label",
+        "length",
+        "mode"
+      ],
+      "additionalProperties": false
+    },
+    "duration": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "written"
+            },
+            "base": {
+              "$ref": "#/$defs/fraction"
+            },
+            "dots": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "base",
+            "dots"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "exact"
+            },
+            "value": {
+              "$ref": "#/$defs/fraction"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "measure"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "event": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "noteGroup"
+            },
+            "voice": {
+              "$ref": "#/$defs/id"
+            },
+            "staff": {
+              "$ref": "#/$defs/id"
+            },
+            "position": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/time"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "grace"
+                    },
+                    "group": {
+                      "$ref": "#/$defs/id"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "group"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "duration": {
+              "$ref": "#/$defs/duration"
+            },
+            "stem": {
+              "enum": [
+                "auto",
+                "up",
+                "down"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "voice",
+            "staff",
+            "position",
+            "duration",
+            "stem"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "rest"
+            },
+            "voice": {
+              "$ref": "#/$defs/id"
+            },
+            "staff": {
+              "$ref": "#/$defs/id"
+            },
+            "position": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/time"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "grace"
+                    },
+                    "group": {
+                      "$ref": "#/$defs/id"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "group"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "duration": {
+              "$ref": "#/$defs/duration"
+            }
+          },
+          "required": [
+            "kind",
+            "voice",
+            "staff",
+            "position",
+            "duration"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "head": {
+      "type": "object",
+      "properties": {
+        "event": {
+          "$ref": "#/$defs/id"
+        },
+        "step": {
+          "enum": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F",
+            "G"
+          ]
+        },
+        "octave": {
+          "type": "integer"
+        },
+        "alter": {
+          "type": "integer"
+        },
+        "display": {
+          "enum": [
+            "auto",
+            "explicit",
+            "cautionary",
+            "hidden",
+            "unknown"
+          ]
+        },
+        "shape": {
+          "type": "string"
+        },
+        "staff": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "event",
+        "step",
+        "octave",
+        "alter",
+        "display",
+        "shape"
+      ],
+      "additionalProperties": false
+    },
+    "mark": {
+      "type": "object",
+      "properties": {
+        "anchor": {
+          "$ref": "#/$defs/anchor"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "value": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "clef"
+                },
+                "sign": {
+                  "enum": [
+                    "G",
+                    "F",
+                    "C"
+                  ]
+                },
+                "line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "octaves": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "kind",
+                "sign",
+                "line",
+                "octaves"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "key"
+                },
+                "alterations": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "step": {
+                        "enum": [
+                          "A",
+                          "B",
+                          "C",
+                          "D",
+                          "E",
+                          "F",
+                          "G"
+                        ]
+                      },
+                      "alter": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "step",
+                      "alter"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 0
+                }
+              },
+              "required": [
+                "kind",
+                "alterations"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "meter"
+                },
+                "groups": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "minItems": 1
+                },
+                "unit": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "kind",
+                "groups",
+                "unit"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "barline"
+                },
+                "style": {
+                  "enum": [
+                    "single",
+                    "double",
+                    "final",
+                    "dashed",
+                    "invisible"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "style"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "tempo"
+                },
+                "unit": {
+                  "$ref": "#/$defs/fraction"
+                },
+                "bpm": {
+                  "$ref": "#/$defs/fraction"
+                }
+              },
+              "required": [
+                "kind",
+                "unit",
+                "bpm"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "tremolo"
+                },
+                "strokes": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "kind",
+                "strokes"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "bow",
+                    "articulation",
+                    "fingering",
+                    "dynamic",
+                    "ornament",
+                    "text",
+                    "navigation",
+                    "arpeggio"
+                  ]
+                },
+                "symbol": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "symbol"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "anchor",
+        "scope",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "relation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "tie"
+            },
+            "start": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "head"
+                },
+                "id": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "required": [
+                "kind",
+                "id"
+              ],
+              "additionalProperties": false
+            },
+            "end": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "head"
+                },
+                "id": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "required": [
+                "kind",
+                "id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "kind",
+            "start",
+            "end"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "slur",
+                "hairpin",
+                "octave",
+                "alternation"
+              ]
+            },
+            "start": {
+              "$ref": "#/$defs/anchor"
+            },
+            "end": {
+              "$ref": "#/$defs/anchor"
+            },
+            "direction": {
+              "enum": [
+                "auto",
+                "up",
+                "down"
+              ]
+            },
+            "symbol": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "start",
+            "end",
+            "direction"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "beam"
+            },
+            "members": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "minItems": 2,
+              "uniqueItems": true
+            },
+            "levels": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "minItems": 1
+            },
+            "hooks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "event": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "level": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "side": {
+                    "enum": [
+                      "left",
+                      "right"
+                    ]
+                  }
+                },
+                "required": [
+                  "event",
+                  "level",
+                  "side"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 0
+            },
+            "fan": {
+              "enum": [
+                "none",
+                "accelerate",
+                "decelerate"
+              ]
+            },
+            "mixed": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "members",
+            "levels",
+            "hooks",
+            "fan",
+            "mixed"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "tuplet"
+            },
+            "members": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "const": "event"
+                      },
+                      "id": {
+                        "$ref": "#/$defs/id"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "id"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "const": "relation"
+                      },
+                      "id": {
+                        "$ref": "#/$defs/id"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "id"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "minItems": 1
+            },
+            "actual": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "normal": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "unit": {
+              "$ref": "#/$defs/fraction"
+            },
+            "bracket": {
+              "enum": [
+                "auto",
+                "show",
+                "hide"
+              ]
+            },
+            "number": {
+              "enum": [
+                "auto",
+                "ratio",
+                "hide"
+              ]
+            },
+            "direction": {
+              "enum": [
+                "auto",
+                "up",
+                "down"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "members",
+            "actual",
+            "normal",
+            "unit",
+            "bracket",
+            "number",
+            "direction"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "grace"
+            },
+            "main": {
+              "$ref": "#/$defs/anchor"
+            },
+            "side": {
+              "enum": [
+                "before",
+                "after"
+              ]
+            },
+            "members": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "style": {
+              "enum": [
+                "slashed",
+                "plain",
+                "unknown"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "main",
+            "side",
+            "members",
+            "style"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "repeat"
+            },
+            "start": {
+              "$ref": "#/$defs/boundary"
+            },
+            "end": {
+              "$ref": "#/$defs/boundary"
+            },
+            "passes": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "kind",
+            "start",
+            "end",
+            "passes"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "ending"
+            },
+            "start": {
+              "$ref": "#/$defs/boundary"
+            },
+            "end": {
+              "$ref": "#/$defs/boundary"
+            },
+            "passes": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "kind",
+            "start",
+            "end",
+            "passes"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "jump"
+            },
+            "start": {
+              "$ref": "#/$defs/anchor"
+            },
+            "end": {
+              "$ref": "#/$defs/anchor"
+            },
+            "instruction": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "start",
+            "end",
+            "instruction"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "multiRest"
+            },
+            "measures": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "scope": {
+              "$ref": "#/$defs/scope"
+            }
+          },
+          "required": [
+            "kind",
+            "measures",
+            "scope"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "region": {
+      "type": "object",
+      "properties": {
+        "page": {
+          "$ref": "#/$defs/id"
+        },
+        "box": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "minItems": 4,
+              "maxItems": 4
+            }
+          ]
+        },
+        "token": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "confidence": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          ]
+        }
+      },
+      "required": [
+        "page",
+        "box",
+        "token",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "issue": {
+      "type": "object",
+      "properties": {
+        "rule": {
+          "type": "string"
+        },
+        "level": {
+          "enum": [
+            "error",
+            "review",
+            "hint"
+          ]
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "state": {
+          "enum": [
+            "open",
+            "accepted",
+            "resolved"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "rule",
+        "level",
+        "targets",
+        "regions",
+        "state",
+        "reason",
+        "revision"
+      ],
+      "additionalProperties": false
+    },
+    "practice": {
+      "type": "object",
+      "properties": {
+        "annotations": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "targets": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              },
+              "state": {
+                "enum": [
+                  "active",
+                  "detached"
+                ]
+              },
+              "payload": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "targets",
+              "state",
+              "payload"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "sessions": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "annotations",
+        "sessions"
+      ],
+      "additionalProperties": false
+    },
+    "score": {
+      "type": "object",
+      "properties": {
+        "parts": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "staves": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "part": {
+                "$ref": "#/$defs/id"
+              },
+              "order": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "part",
+              "order"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "voices": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "part": {
+                "$ref": "#/$defs/id"
+              },
+              "label": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "part",
+              "label"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "measureOrder": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "measures": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/measure"
+          }
+        },
+        "events": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/event"
+          }
+        },
+        "heads": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/head"
+          }
+        },
+        "marks": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/mark"
+          }
+        },
+        "relations": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/relation"
+          }
+        }
+      },
+      "required": [
+        "parts",
+        "staves",
+        "voices",
+        "measureOrder",
+        "measures",
+        "events",
+        "heads",
+        "marks",
+        "relations"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

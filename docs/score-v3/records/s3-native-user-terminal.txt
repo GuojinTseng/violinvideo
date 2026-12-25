@@ -1,0 +1,46 @@
+来源：2026-12-24 用户在本机执行独立 WKWebView 验收脚本后返回的终端输出（用户提供，非代理本次执行）。
+guojintseng@TP ~ % cd ~/Guojin-Dev/ViolinVideo && zsh macos/run-v3-acceptance.sh
+
+/Users/guojintseng/Guojin-Dev/ViolinVideo/macos/build/v3-acceptance/ScoreV3Acceptance.app: replacing existing signature
+
+WKWebView storage initialization: normal
+
+WKWebView storage: PASS (8 checks)
+
+  固定迁移样本：44 个符头。
+
+  关闭连接、重开、提交及原始文件 SHA-256 校验成功。
+
+  重复导入与重复命令未生成新版本。
+
+  两个真实 IndexedDB 连接争用：仅一个提交成功，另一暂存保留。
+
+  原生事务在写请求后中止，未留下半提交。
+
+  在全新数据库恢复备份，快照及源文件摘要一致。
+
+  真实 IndexedDB 编辑日志：两次关连接重开、原命令回执、撤销及重做、原谱摘要一致。
+
+  本次临时测试数据库已清理。
+
+WebKit user agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) XianjianV3Acceptance/1.0
+
+WKWebView cross-window race: PASS (one commit, one conflict, stage retained)
+
+WKWebView render initialization: normal
+
+WKWebView render: PASS (6 bars, 44/44 heads, matching viewBox)
+
+符头 44 → 44；字段一致 44；符梁边 14 → 14；连音线 1 → 1；节奏确认 1 → 1。
+
+NATIVE ACCEPTANCE PASS
+
+INTERRUPTION READY: committed base + staged revision; forcibly exiting test process only
+
+PROCESS REOPEN RECOVERY PASS
+
+HISTORY INTERRUPTION READY: journal + snapshot committed; forcibly exiting test process only
+
+PROCESS REOPEN EDIT HISTORY PASS
+
+guojintseng@TP ViolinVideo %

@@ -1,0 +1,86 @@
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.013s
+
+OK
+python exit=0
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.135s
+
+OK
+contract exit=0
+(node:24788) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guojintseng/Guojin-Dev/ViolinVideo/static/score-editor.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guojintseng/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Bach benchmark: correct the 18th bar with a dotted quarter and remove duplicate (125.314166ms)
+✔ pitch editing, fractional timing, and draft reload (16.171132ms)
+✔ violin annotations preserve OMR note and review state, survive export and undo (22.614318ms)
+✔ annotation signs render in staff layer; personal text is escaped; can hide marks (17.862031ms)
+✔ staff SVG has intrinsic dimensions and preserves minimum readable width (4.192182ms)
+✔ staff draws recognized key signature, stacked meter and only necessary accidentals (4.713605ms)
+✔ original slurs load from recognition tokens and are separate from practice plans (10.94579ms)
+✔ tie flags render independently from original slurs and practice marks (0.803606ms)
+✔ pitch name input supports printed accidentals and preserves enharmonic spelling (4.195009ms)
+✔ manual stem and flag directions persist, preserve pitch and duration, and support undo (2.326778ms)
+✔ recognized beams render primary and secondary connections, then can be split and joined independently of slurs (21.198234ms)
+✔ long primary beam contains alternating secondary and tertiary groups; direction conflict never breaks topology (1.797529ms)
+✔ chord events share one stem and one beam edge, no matter which notehead is selected (1.410874ms)
+✔ unpaired inner hooks can flip without affecting primary beam or duration (1.71099ms)
+✔ gaps, long values, different voice/staff/bar, grace and incompatible chord durations never create accidental beams (0.889937ms)
+✔ systematic combinations of 1–3 beam levels and mixed directions retain all valid connections (105.96412ms)
+✔ deleting one chord head preserves the rhythmic event's beam; removing the whole event breaks it (0.425672ms)
+✔ beam count handles dotted values, tuplets and original tokens after a non-rhythm edit (0.335465ms)
+✔ two overlapping voices retain independent beams and automatically choose opposite sides (0.517974ms)
+✔ adjacent bars retain a beam and render continuation strokes, with undo and review invalidation (2.148057ms)
+✔ confirmed rest beam is explicit, drawn as a rest without adding playable notes, invalidated when gap changes (3.004249ms)
+✔ grace events at the same onset have ordered separate heads and may beam independently of main note (1.088154ms)
+✔ mixed directions stay connected when feasible; impossible geometry falls back with warning (1.360083ms)
+✔ feathered beam varies spacing and saves without changing rhythm (1.050528ms)
+✔ cross-staff connection shares one coordinate system and supports independent directions (2.110937ms)
+✔ multiple short-beam levels can be adjusted independently (1.98741ms)
+✔ multi-head correction: add two at once, change group rhythm once, transpose/delete and undo/reload (4.761445ms)
+✔ four-head un-beamed chord has one stem, offsets seconds, supports marks and independent accidental columns (1.389908ms)
+✔ splitting canonical chord head preserves beam and slur on surviving head; merge and copy are reversible (1.071956ms)
+✔ explicit grace chord and cross-staff chord stay distinct from independent simultaneous voices (2.011916ms)
+(node:24789) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guojintseng/Guojin-Dev/ViolinVideo/static/score-editor.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guojintseng/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ cross-measure bow group allocates amount proportional to note length and can be manually overridden (18.684636ms)
+✔ exact phrase range includes partial bars; expressive curves and legato preserve pitch and timing (3.74418ms)
+✔ tempo-aligned practice: chord/rest exclusion, signed cents and relative volume, persistence and repeated issues (4.040349ms)
+(node:24790) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guojintseng/Guojin-Dev/ViolinVideo/static/score-editor.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guojintseng/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ A442 and exactly pure open-string fifths, octaves, spelling (2.927997ms)
+✔ playback preserves duration, silent gaps, chords, tie duration and meter changes (7.738802ms)
+✔ Bach benchmark uses all recognized notes and original 3/4 meter (13.244737ms)
+✔ sample oscillator playback rate targets exact frequency and stops/cleans (0.934115ms)
+(node:24791) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guojintseng/Guojin-Dev/ViolinVideo/static/score-v3/fraction.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guojintseng/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ canonical nonnegative fractions and invalid inputs (4.489506ms)
+✔ exact arithmetic beyond number precision, repeated split/merge (8.053678ms)
+✔ dotted durations, nested tuplet factors and exact bypass (1.351873ms)
+(node:24792) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guojintseng/Guojin-Dev/ViolinVideo/static/score-v3/preview-data.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guojintseng/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ fixture and benchmark hashes remain unchanged (7.481555ms)
+✔ fixed OMR benchmark inputs remain read-only; preserve 215/44 candidates (7.366827ms)
+✔ read only storage, traverse bars, and export/reopen original bytes (4.822307ms)
+✔ old export, empty page, corruption, unsupported version (2.811783ms)
+✔ preview does not interpret a v3 object or a wrapped unknown format as legacy (0.420765ms)
+ℹ tests 45
+ℹ suites 0
+ℹ pass 45
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 732.888126
+node exit=0

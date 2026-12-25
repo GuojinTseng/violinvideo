@@ -1,0 +1,14 @@
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+x86_64
+Python 3.11.7
+v26.0.0
+Python 3.11.7
+159.0.8154.59
+21624
+WARNING: The directory '/Users/guojintseng/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Name: torch
+Version: 2.2.2
+Name: transformers
+Version: 4.56.2

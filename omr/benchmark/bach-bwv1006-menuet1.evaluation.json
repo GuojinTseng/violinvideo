@@ -1,0 +1,160 @@
+{
+  "metrics": {
+    "pitch_at_measure": {
+      "matched": 214,
+      "reference": 214,
+      "predicted": 215,
+      "recall": 1.0,
+      "precision": 0.9953488372093023,
+      "f1": 0.9976689976689976,
+      "missed": 0,
+      "extra": 1
+    },
+    "pitch_at_onset": {
+      "matched": 211,
+      "reference": 214,
+      "predicted": 215,
+      "recall": 0.985981308411215,
+      "precision": 0.9813953488372092,
+      "f1": 0.9836829836829837,
+      "missed": 3,
+      "extra": 4
+    },
+    "exact_pitch_onset_duration": {
+      "matched": 210,
+      "reference": 214,
+      "predicted": 215,
+      "recall": 0.9813084112149533,
+      "precision": 0.9767441860465116,
+      "f1": 0.9790209790209791,
+      "missed": 4,
+      "extra": 5
+    }
+  },
+  "inference_seconds": 71.13,
+  "truncated": false,
+  "headers": [
+    {
+      "measure": 1,
+      "staff": 1,
+      "type": "clef",
+      "value": "G2"
+    },
+    {
+      "measure": 1,
+      "staff": 1,
+      "type": "key",
+      "value": "f#c#g#d#"
+    },
+    {
+      "measure": 1,
+      "staff": 1,
+      "type": "meter",
+      "value": "M3/4"
+    }
+  ],
+  "per_measure": [
+    {
+      "measure": 18,
+      "metrics": {
+        "pitch_at_measure": {
+          "matched": 6,
+          "reference": 6,
+          "predicted": 7,
+          "recall": 1.0,
+          "precision": 0.8571428571428571,
+          "f1": 0.9230769230769231,
+          "missed": 0,
+          "extra": 1
+        },
+        "pitch_at_onset": {
+          "matched": 3,
+          "reference": 6,
+          "predicted": 7,
+          "recall": 0.5,
+          "precision": 0.42857142857142855,
+          "f1": 0.46153846153846156,
+          "missed": 3,
+          "extra": 4
+        },
+        "exact_pitch_onset_duration": {
+          "matched": 2,
+          "reference": 6,
+          "predicted": 7,
+          "recall": 0.3333333333333333,
+          "precision": 0.2857142857142857,
+          "f1": 0.3076923076923077,
+          "missed": 4,
+          "extra": 5
+        }
+      },
+      "unmatched_reference": [
+        [
+          "18",
+          "0",
+          "73",
+          "3/2",
+          "False"
+        ],
+        [
+          "18",
+          "3/2",
+          "76",
+          "1/2",
+          "False"
+        ],
+        [
+          "18",
+          "2",
+          "75",
+          "1/2",
+          "False"
+        ],
+        [
+          "18",
+          "5/2",
+          "78",
+          "1/2",
+          "False"
+        ]
+      ],
+      "unmatched_prediction": [
+        [
+          "18",
+          "0",
+          "73",
+          "1",
+          "False"
+        ],
+        [
+          "18",
+          "0",
+          "68",
+          "3/2",
+          "False"
+        ],
+        [
+          "18",
+          "1",
+          "76",
+          "1/2",
+          "False"
+        ],
+        [
+          "18",
+          "3/2",
+          "75",
+          "1/2",
+          "False"
+        ],
+        [
+          "18",
+          "2",
+          "78",
+          "1/2",
+          "False"
+        ]
+      ]
+    }
+  ]
+}

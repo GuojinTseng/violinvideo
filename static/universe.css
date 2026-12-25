@@ -1,0 +1,341 @@
+.ua {
+  max-width: 1420px;
+  margin: auto;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.utop {
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.ua .ugrid {
+  display: grid;
+  grid-template-columns: minmax(224px, 24%) minmax(0, 1fr);
+  gap: 24px;
+  min-height: 0;
+}
+.uside,
+.umain,
+.ucard {
+  background: #18181f;
+  border: 1px solid var(--edge);
+  border-radius: 17px;
+}
+.uside {
+  padding: 15px;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.uside .line {
+  justify-content: space-between;
+}
+.uside select {
+  max-width: 60%;
+  color: var(--accent);
+  background: #24232f;
+}
+.uside input {
+  width: 100%;
+  min-width: 0;
+}
+#ulist {
+  position: relative;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#ulist button {
+  justify-content: flex-start;
+  width: 100%;
+  padding: 10px;
+  text-align: left;
+  gap: 10px;
+}
+#ulist i {
+  border: 1px solid #857493;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+}
+#ulist span,
+.uk-link,
+#uconnected button {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#ulist small {
+  margin-left: auto;
+  color: #898599;
+}
+#ulist button.chosen {
+  background: #352b4c;
+  color: #e1d2ff;
+}
+#ulist .chosen i {
+  background: #d5beff;
+  box-shadow: 0 0 9px #ba9aff;
+}
+.umain {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 20px 26px 28px;
+}
+.uhead {
+  margin-bottom: 12px;
+}
+.uhead small {
+  color: #bbabdc;
+}
+.umain h2 {
+  font-size: 25px;
+  overflow-wrap: anywhere;
+}
+.uabout {
+  color: #c7c3d3;
+  font-size: 15px;
+  white-space: pre-wrap;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  margin: 7px 0 16px;
+}
+.uvisual {
+  border-radius: 13px;
+  border: 1px solid #373349;
+  background: radial-gradient(ellipse at center, #28203c 0%, #111119 78%);
+  overflow: auto;
+}
+.umap {
+  display: block;
+  /* Override the global toolbar icon height and preserve the SVG viewBox. */
+  height: auto;
+  max-height: 320px;
+  width: 100%;
+  min-width: 600px;
+}
+.umap rect {
+  stroke: #4b465e;
+  fill: #201e2d;
+}
+.umap text {
+  fill: #ded8ef;
+  text-anchor: middle;
+  font-size: 18px;
+}
+.umap g[data-node] {
+  cursor: pointer;
+}
+.umap g:hover rect,
+.umap g:focus rect {
+  stroke: var(--accent);
+  fill: #362d4b;
+}
+.uall {
+  margin-top: 12px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--edge);
+}
+.ua summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 13px;
+}
+.uall small {
+  display: block;
+  margin-top: 14px;
+}
+.uall div,
+#uconnected,
+#utypes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.uk-link,
+#uconnected button {
+  display: block;
+  background: #302942;
+  max-width: 100%;
+  font-size: 13px;
+}
+.ua h3 {
+  font-size: 17px;
+}
+#utypes button {
+  font-size: 13px;
+  padding: 5px 9px;
+}
+#ucards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 15px;
+}
+.ucard {
+  background: #202029;
+  padding: 13px 16px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.ucard button {
+  font-size: 13px;
+  padding: 6px 8px;
+}
+.ucard h4 {
+  font-size: 15px;
+  margin: 6px 0;
+}
+.ucard small {
+  color: #aaa3c0;
+}
+.ucard p {
+  color: #c4c1cd;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  margin: 5px 0 12px;
+  max-height: 155px;
+  overflow: auto;
+}
+.ucard > .line:last-child {
+  margin-top: auto;
+  justify-content: flex-start;
+}
+.ucard details {
+  margin: 6px 0 12px;
+}
+.uform {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.uform label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 13px;
+  color: #c6bed4;
+}
+.uform input,
+.uform textarea,
+.uform select {
+  color: #f2edff;
+  background: #131318;
+  width: 100%;
+  padding: 9px;
+  border: 1px solid #393742;
+  min-width: 0;
+  font-size: 14px;
+  border-radius: 7px;
+  margin: 0;
+}
+.uform small button {
+  display: inline;
+  color: var(--accent);
+}
+.udanger {
+  color: #ffaba2;
+}
+@media (max-width: 1000px) {
+  #ucards {
+    grid-template-columns: 1fr;
+  }
+  .umain {
+    padding: 15px;
+  }
+  .ua .ugrid {
+    gap: 12px;
+  }
+  .brand small {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .ua .ugrid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(80px, 1fr) minmax(0, 2fr);
+  }
+  .uside {
+    gap: 5px;
+    padding: 10px;
+  }
+  .uhead {
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+  .utop {
+    gap: 4px;
+  }
+  .utop small,
+  .brand small,
+  nav svg,
+  #help {
+    display: none;
+  }
+  nav button {
+    padding: 6px;
+  }
+  .ua .push {
+    min-width: 0;
+  }
+}
+@media (max-width: 510px) {
+  header .brand {
+    font-size: 0;
+    gap: 0;
+  }
+  nav button {
+    font-size: 12px;
+    padding: 5px;
+  }
+  .utop button {
+    padding: 6px;
+  }
+  .utop h2 {
+    font-size: 17px;
+  }
+  .umain {
+    padding: 10px;
+  }
+  .uvisual {
+    scrollbar-width: thin;
+  }
+  .uhead small {
+    max-width: 110px;
+  }
+}
+
+#reading .uside select, #rquery {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  color: inherit;
+  background: #13131a;
+}
+#rlist { overflow: auto; scrollbar-width: thin; }
+#rlist button {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  white-space: normal;
+  padding: 12px 10px;
+  line-height: 1.5;
+}
+#rlist .chosen { background: #352b4c; color: #e1d2ff; }
+#reading h2 { margin: 14px 0; }
+#reading .ucard { margin-top: 14px; }
+#reading .ucard p { max-height: none; font-size: 16px; color: #eeeaf7; }
+.rpair { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 5px 0; }
+.rpair span { color: #9cdacf; font-size: 14px; }
+.rpair button { background: #322943; white-space: normal; font-size: 15px; color: #e6d7ff; }
+.rline { margin: 6px 0; line-height: 1.7; }
+.rline small { display:inline-block; min-width: 92px; }

@@ -1,0 +1,1 @@
+Built /Users/guojintseng/Guojin-Dev/ViolinVideo/macos/build/v3-acceptance/ScoreV3Acceptance.app/Contents/MacOS/ScoreV3Acceptance

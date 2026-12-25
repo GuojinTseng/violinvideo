@@ -1,0 +1,30 @@
+# macOS
+.DS_Store
+
+# Python 缓存与虚拟环境
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ruff_cache/
+.pytest_cache/
+
+# Node
+node_modules/
+
+# 构建产物（由 macos/build.sh 生成）
+macos/build/
+*.app/
+
+# 运行时数据与用户个人数据（进度、笔记、字幕、数据库、日志、进程号）
+data/
+*.log
+*.pid
+
+# 大体积媒体与二进制模型
+videos/
+engine/
+
+# 第三方克隆仓库（自带 .git）与生成结果
+omr/upstream/
+omr/results/

@@ -1,0 +1,21 @@
+用户提供的本机正常终端输出（2026-12-24，未由执行环境直接采集）：
+
+/Users/guojintseng/Guojin-Dev/ViolinVideo/macos/build/v3-acceptance/ScoreV3Acceptance.app: replacing existing signature
+
+WKWebView storage initialization: normal
+WKWebView storage: PASS (7 checks)
+  固定迁移样本：44 个符头。
+  关闭连接、重开、提交及原始文件 SHA-256 校验成功。
+  重复导入与重复命令未生成新版本。
+  两个真实 IndexedDB 连接争用：仅一个提交成功，另一暂存保留。
+  原生事务在写请求后中止，未留下半提交。
+  在全新数据库恢复备份，快照及源文件摘要一致。
+  本次临时测试数据库已清理。
+WebKit user agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) XianjianV3Acceptance/1.0
+WKWebView cross-window race: PASS (one commit, one conflict, stage retained)
+WKWebView render initialization: normal
+WKWebView render: PASS (6 bars, 44/44 heads, matching viewBox)
+符头 44 → 44；字段一致 44；符梁边 14 → 14；连音线 1 → 1；节奏确认 1 → 1。
+NATIVE ACCEPTANCE PASS
+INTERRUPTION READY: committed base + staged revision; forcibly exiting test process only
+PROCESS REOPEN RECOVERY PASS

@@ -1,0 +1,195 @@
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.042s
+
+OK
+python exit=0
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.235s
+
+OK
+contract exit=0
+(node:33724) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guojintseng/Guojin-Dev/ViolinVideo/static/score-editor.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guojintseng/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Bach benchmark: correct the 18th bar with a dotted quarter and remove duplicate (299.714124ms)
+✔ pitch editing, fractional timing, and draft reload (42.4617ms)
+✔ violin annotations preserve OMR note and review state, survive export and undo (66.874447ms)
+✔ annotation signs render in staff layer; personal text is escaped; can hide marks (58.540401ms)
+✔ staff SVG has intrinsic dimensions and preserves minimum readable width (18.741316ms)
+✔ staff draws recognized key signature, stacked meter and only necessary accidentals (12.417331ms)
+✔ original slurs load from recognition tokens and are separate from practice plans (34.82931ms)
+✔ tie flags render independently from original slurs and practice marks (1.52462ms)
+✔ pitch name input supports printed accidentals and preserves enharmonic spelling (14.320785ms)
+✔ manual stem and flag directions persist, preserve pitch and duration, and support undo (7.064977ms)
+✔ recognized beams render primary and secondary connections, then can be split and joined independently of slurs (65.109481ms)
+✔ long primary beam contains alternating secondary and tertiary groups; direction conflict never breaks topology (3.856476ms)
+✔ chord events share one stem and one beam edge, no matter which notehead is selected (2.791619ms)
+✔ unpaired inner hooks can flip without affecting primary beam or duration (3.74946ms)
+✔ gaps, long values, different voice/staff/bar, grace and incompatible chord durations never create accidental beams (3.408794ms)
+✔ systematic combinations of 1–3 beam levels and mixed directions retain all valid connections (349.491284ms)
+✔ deleting one chord head preserves the rhythmic event's beam; removing the whole event breaks it (1.872484ms)
+✔ beam count handles dotted values, tuplets and original tokens after a non-rhythm edit (1.632096ms)
+✔ two overlapping voices retain independent beams and automatically choose opposite sides (3.437382ms)
+✔ adjacent bars retain a beam and render continuation strokes, with undo and review invalidation (7.061242ms)
+✔ confirmed rest beam is explicit, drawn as a rest without adding playable notes, invalidated when gap changes (9.912559ms)
+✔ grace events at the same onset have ordered separate heads and may beam independently of main note (2.630596ms)
+✔ mixed directions stay connected when feasible; impossible geometry falls back with warning (2.745559ms)
+✔ feathered beam varies spacing and saves without changing rhythm (4.441357ms)
+✔ cross-staff connection shares one coordinate system and supports independent directions (7.899913ms)
+✔ multiple short-beam levels can be adjusted independently (3.640878ms)
+✔ multi-head correction: add two at once, change group rhythm once, transpose/delete and undo/reload (7.82123ms)
+✔ four-head un-beamed chord has one stem, offsets seconds, supports marks and independent accidental columns (2.293117ms)
+✔ splitting canonical chord head preserves beam and slur on surviving head; merge and copy are reversible (4.881881ms)
+✔ explicit grace chord and cross-staff chord stay distinct from independent simultaneous voices (7.775578ms)
+(node:33725) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guojintseng/Guojin-Dev/ViolinVideo/static/score-editor.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guojintseng/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ cross-measure bow group allocates amount proportional to note length and can be manually overridden (31.144123ms)
+✔ exact phrase range includes partial bars; expressive curves and legato preserve pitch and timing (12.645581ms)
+✔ tempo-aligned practice: chord/rest exclusion, signed cents and relative volume, persistence and repeated issues (9.474427ms)
+(node:33726) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guojintseng/Guojin-Dev/ViolinVideo/static/score-editor.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guojintseng/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ A442 and exactly pure open-string fifths, octaves, spelling (8.169149ms)
+✔ playback preserves duration, silent gaps, chords, tie duration and meter changes (17.285914ms)
+✔ Bach benchmark uses all recognized notes and original 3/4 meter (31.717854ms)
+✔ sample oscillator playback rate targets exact frequency and stops/cleans (1.453661ms)
+(node:33727) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guojintseng/Guojin-Dev/ViolinVideo/static/score-v3/adapters/legacy-migration.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guojintseng/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ prepare and preview show a corrected head without writing the existing draft; cancel is side-effect free (273.958013ms)
+✔ commit persists one verified revision, invalidates only the affected confirmation, and is idempotent (290.610088ms)
+✔ undo and redo restore head and confirmation content while revision only increases (443.145861ms)
+✔ two sessions cannot overwrite a newer committed version or falsely report a stale preview saved (182.802603ms)
+✔ failed atomic publish keeps the original head, preserves preview and stage, and can retry once (174.272258ms)
+✔ new edit after undo cuts the redo branch and reused command IDs do not claim a different action (323.885104ms)
+✔ invalid or unchanged edit cannot create a revision or mark a confirmation (53.714485ms)
+✔ simultaneous commit attempts serialize through storage; exactly one wins (174.29303ms)
+✔ pitch change on an existing tie archives the original before committing (91.596769ms)
+✔ malformed preview requests are rejected while a valid prepared command remains intact (60.414367ms)
+✔ changeDuration modifies the shared rhythmic event, keeps the original heads and all other events (218.546611ms)
+✔ moveEvent uses exact fractions, changes only the selected event position, and leaves a gap unknown (227.059076ms)
+✔ rhythm commands reject invalid exact durations and increased same-voice overlap without staging a revision (57.829514ms)
+✔ linked rhythm edits fail closed with explicit connection IDs rather than breaking beams (47.77426ms)
+✔ cross-staff chord shares one rhythm event; move to another bar affects both old and new measures (66.790747ms)
+✔ declared measure length cannot be overrun; no measure is silently enlarged (33.439475ms)
+✔ cross-bar move invalidates only source and destination confirmations and undo restores their exact original order (62.121307ms)
+✔ add head to a beamed event preserves shared rhythm, identity and relation; undo/redo never reuse allocated IDs (409.078067ms)
+✔ deleting a non-final cross-staff head retains its event, other head and timing; undo restores original ID (95.729665ms)
+✔ duplicate pitch and nonexistent deletion fail without staging or allocating (59.508582ms)
+✔ deleting a tied head archives only head-specific dependencies, detaches annotations and restores them on undo (363.659974ms)
+✔ delete final head splits a six-member beam at the actual gap, preserves original evidence and restores exact relations (358.265862ms)
+✔ delete whole cross-staff group removes every head, isolates event and head anchors, detaches affected notes only (65.393896ms)
+✔ delete isolated rest preserves the measure and leaves no invented replacement (66.857406ms)
+✔ one remaining beam member has no beam; ambiguous fan style is retained only in pending (67.956964ms)
+✔ tuplet and multi-rest membership block deletion before any stage is written (68.022591ms)
+✔ deleting a grace owner or grace event cannot orphan a group (60.420125ms)
+✔ note-to-rest conversion preserves event timing, cuts original beam without bridging, and restores heads on undo (238.980206ms)
+✔ convert cross-staff group to rest and back with explicit existing pitches; preserve event-level contextual notes and isolate head/playing marks (161.158324ms)
+✔ insert explicitly supplied rest and note into an existing deleted slot; new identity, exact timing, no automatic links (112.947145ms)
+✔ explicit rest insertion commits without heads, warns for unknown measure length, and retains other voices (47.33745ms)
+✔ insertion rejects malformed, out-of-measure, wrong-part, and conflicting explicit placements without writes (34.482656ms)
+✔ structural conversion/insertion guards reject whole-measure rest and tuplet context (39.405145ms)
+✔ pitch change isolates a tie, rejects mismatched repair, then restores the original relation ID after explicit correction (345.121971ms)
+✔ explicit unlink and relink distinguish tie and slur, reject duplicate or backwards endpoints (254.944414ms)
+✔ reopened history restores undo/redo branch, selection hint and idempotent receipt (266.975601ms)
+✔ failed publish retains journal in stage without changing history; new process may explicitly recover it (223.463351ms)
+✔ journal corruption or missing parent refuses history reconstruction without rewriting head (231.267591ms)
+✔ batch of independent pitch corrections is one committed revision and one persistent undo (185.431541ms)
+✔ new persistent branch after undo remains cut on reopen; cross-window history CAS rejects stale undo (288.647961ms)
+✔ current-snapshot portable backup is an explicit history boundary, not a fabricated undo stack (195.781651ms)
+✔ removing journal metadata from a committed record is detected by the atomic receipt (93.687584ms)
+(node:33728) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guojintseng/Guojin-Dev/ViolinVideo/static/score-v3/domain/document.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guojintseng/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ empty document has one stable empty bar and independent immutable snapshot (28.654963ms)
+✔ hard reference failures block the live graph and preserve input (15.580372ms)
+✔ nested containment cannot loop; quarantined relationship stays outside live graph (17.929204ms)
+✔ read-only index keeps separate event identity and exact timing (9.817436ms)
+✔ required unknown extension is preserved but cannot grant edit support (5.335183ms)
+✔ asset evidence must not claim postprocessed kern is model raw (2.75676ms)
+✔ invalid graph input cannot throw during open: malformed, sparse, future version, derived fields (6.470184ms)
+✔ existing Bach candidate heads retain independent IDs; rests may not own heads (9.948513ms)
+✔ grace position is anchored independently of the main time axis (5.99223ms)
+✔ cross-part voice, dangling mark scope and source box fail without rewriting data (6.197343ms)
+✔ retired identity cannot become live; detached practice may retain historic target (11.073776ms)
+✔ registry covers every declared event, mark and relation kind (2.863563ms)
+✔ independent reference schema agrees on representative valid and invalid shapes (707.451333ms)
+(node:33729) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guojintseng/Guojin-Dev/ViolinVideo/static/score-v3/fraction.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guojintseng/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ canonical nonnegative fractions and invalid inputs (10.424304ms)
+✔ exact arithmetic beyond number precision, repeated split/merge (17.399554ms)
+✔ dotted durations, nested tuplet factors and exact bypass (1.829208ms)
+(node:33730) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guojintseng/Guojin-Dev/ViolinVideo/static/score-v3/adapters/legacy-migration.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guojintseng/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ inspect known legacy, candidate, future version, malformed and exchange files without guessing (38.027972ms)
+✔ whole Bach page: every candidate head maps, including duplicate; source archive byte-identical (651.257493ms)
+✔ V2 user intent: explicit links, confirmation scope, notes and original archive (105.328382ms)
+✔ preserve timing conflict, duplicate IDs and malformed event without upgrading confirmation (68.528918ms)
+✔ missing original, empty draft and future format remain recoverable and read-only (35.140526ms)
+✔ portable package restores exact legacy bytes, independent snapshot and missing original report (249.906158ms)
+✔ corrected Bach fixture migrates all 214 verified notes with independent reference match (296.469682ms)
+✔ explicit chord preserves head identities, independent voices do not merge (53.0021ms)
+✔ tie requires both unique flags and existing exact contiguous pitches (75.997277ms)
+(node:33777) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guojintseng/Guojin-Dev/ViolinVideo/static/score-v3/adapters/project-package.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guojintseng/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ backup opens in another process with no original file dependency and preserves BOM bytes (439.03564ms)
+(node:33731) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guojintseng/Guojin-Dev/ViolinVideo/static/score-v3/preview-data.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guojintseng/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ fixture and benchmark hashes remain unchanged (20.468847ms)
+✔ fixed OMR benchmark inputs remain read-only; preserve 215/44 candidates (18.006812ms)
+✔ read only storage, traverse bars, and export/reopen original bytes (9.833836ms)
+✔ old export, empty page, corruption, unsupported version (6.637826ms)
+✔ preview does not interpret a v3 object or a wrapped unknown format as legacy (3.833969ms)
+(node:33732) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guojintseng/Guojin-Dev/ViolinVideo/static/score-v3/adapters/render-comparison.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guojintseng/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ fixed 44-head benchmark renders both generations across all bars, with original-ID mapping (205.867747ms)
+✔ whole authorized page preserves 215 rendered heads, reports unresolved grace semantics (538.891587ms)
+✔ explicit empty notation never regenerates links; zero-head draft stays empty (77.389017ms)
+✔ duration conflict is visible rather than silently labeled as identical (64.799509ms)
+✔ unknown, malformed and invalid source block render access (3.43826ms)
+(node:33733) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guojintseng/Guojin-Dev/ViolinVideo/static/score-v3/adapters/legacy-migration.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guojintseng/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ stage alone leaves no visible head; reopen resumes and verifies source bytes (123.438464ms)
+✔ duplicate imports and duplicate command IDs do not duplicate document or resources (161.753306ms)
+✔ new snapshot reuses attachments without rewriting them; retains old revision (176.777238ms)
+✔ two connections race: one commit wins, losing staged draft is retained (307.2155ms)
+✔ quota failure during staging rolls all new resources back; no false ready head (57.373656ms)
+✔ failure after head put or at transaction completion does not publish partial revision (163.463063ms)
+✔ corrupt or missing staged attachment blocks promotion; old head unchanged (20.338311ms)
+✔ corrupt newest snapshot returns verified predecessor without rewriting head (92.362146ms)
+✔ export current, restore into empty repository, reject missing package attachment (195.703944ms)
+✔ native adapter rejects production database names and unavailable IndexedDB (0.905032ms)
+✔ same content is stored once across logical asset IDs and documents (8.828989ms)
+✔ concurrent identical imports produce one revision; alias receipt is repeatable (64.240066ms)
+✔ unknown required extension can be archived, but cannot commit a new revision (94.260104ms)
+✔ cannot remove an unknown required extension or write over a corrupt base (92.565523ms)
+✔ same command submitted and published concurrently is idempotent (120.593834ms)
+ℹ tests 130
+ℹ suites 0
+ℹ pass 130
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7822.216574
+node exit=0

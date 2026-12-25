@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>弦间 · V3 渲染对照</title>
+<link rel="stylesheet" href="/score-v3/preview.css">
+</head>
+<body>
+<main class="comparison">
+<header><a href="/score-v3">返回只读预览</a><h1>新旧乐谱渲染对照</h1><p>固定测试副本 · 不连接真实草稿，不保存、不编辑、不播放。</p></header>
+<section class="actions"><button id="run">读取固定测试副本</button><a href="/score-v3/storage-test">存储验收</a></section>
+<p id="status" role="status" aria-live="polite">尚未运行。</p>
+<section id="content" hidden>
+<p id="summary"></p>
+<div class="nav"><button id="prev">上一小节</button><label>小节 <input id="measure" type="number" min="1" value="1"></label><span id="total"></span><button id="next">下一小节</button></div>
+<div class="comparison-panels">
+<section><h2>旧版 V2</h2><p id="before-count"></p><div id="before" class="staff-view"></div></section>
+<section><h2>V3 单向投影</h2><p id="after-count"></p><div id="after" class="staff-view"></div></section>
+</div>
+<h2>符头映射</h2>
+<div class="table-wrap"><table><thead><tr><th>旧 ID</th><th>V3 ID</th><th>字段对照</th></tr></thead><tbody id="rows"></tbody></table></div>
+<h2>不兼容或待核对项</h2><ul id="issues"></ul>
+</section>
+</main>
+<script type="module" src="/score-v3/render-test.js"></script>
+</body>
+</html>
