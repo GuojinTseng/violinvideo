@@ -2,6 +2,7 @@ import {openTuner, openMonitor, practiceWindow} from "./tuner.js";
 import {atlas} from "./universe.js";
 import {openScore} from "./score.js";
 import {createCourseScoreController} from "./score-capture.js";
+import {migrateLocalDraft, openCourseScoreFromBook, openImportedScoreFromBook, renderScoreBook} from "./score-book.js";
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)],
   el = (s) => $("#" + s),
@@ -36,6 +37,7 @@ const get = (url) => fetch(url).then((r) => r.json()),
     });
 const { library: L, state: S } = await get("/init"),
   P = S.prefs;
+await migrateLocalDraft().catch(() => {});
 const pad = (n) => String(n).padStart(2, "0"),
   fmt = (t) =>
     [
@@ -1134,10 +1136,23 @@ const courseScore = createCourseScoreController({
   video: v,
   player,
   getLesson: () => (l ? { id, title: l.title } : null),
-  getCrop: () => P.scoreCrop || null,
+  getCrop: () => {
+    const crops = P.scoreCrops;
+    if (!id || !crops || typeof crops !== "object" || Array.isArray(crops)) return null;
+    return crops[id] || crops[String(id)] || null;
+  },
   setCrop: (crop) => {
-    P.scoreCrop = crop;
+    if (!id) return;
+    if (!P.scoreCrops || typeof P.scoreCrops !== "object" || Array.isArray(P.scoreCrops)) {
+      P.scoreCrops = {};
+    }
+    P.scoreCrops[String(id)] = crop;
     save();
+  },
+  onPrepareCapture: () => {
+    if (zoom > 1) resetView();
+    if ($("main").classList.contains("wide")) $("main").classList.remove("wide");
+    if (!v.paused) v.pause();
   },
   onJumpVideo: (lessonId, time) => {
     if (mode !== "studio") navigate("studio");
@@ -1156,6 +1171,7 @@ const courseScore = createCourseScoreController({
   },
 });
 click("capture-score", () => {
+  if ($("main").classList.contains("wide")) $("main").classList.remove("wide");
   if (tab !== "scores") switchTab("scores");
   courseScore.captureNow();
 });
@@ -1231,6 +1247,41 @@ function navigate(dest, topic) {
   }
   v.pause();
   if(dest==="universe")return knowledge.open(topic);
+  if (dest === "scorebook") {
+    renderScoreBook(page, {
+      icon,
+      icons,
+      library: L,
+      onRecognize: () => openScore(),
+      onToast: toast,
+      onOpenImported: (id, scoreMode) => openImportedScoreFromBook(id, scoreMode, openScore),
+      onOpenCourse: (lessonId, scoreMode) =>
+        openCourseScoreFromBook(lessonId, scoreMode, {
+          openScore,
+          onJumpVideo: (targetLesson, time) => {
+            if (mode !== "studio") navigate("studio");
+            if (targetLesson && targetLesson !== id) load(targetLesson, false, time);
+            else {
+              jump(time);
+              showControls();
+            }
+            toast(`已定位至 ${fmt(time)}`);
+          },
+          onSaved: (lessonId) => {
+            courseScore.loadLessonState(lessonId, true).catch(() => {});
+            if (tab === "scores") panel();
+          },
+        }),
+      onOpenLesson: (lessonId) => {
+        navigate("studio");
+        load(lessonId);
+        switchTab("scores");
+      },
+    }).catch((err) => {
+      page.innerHTML = `<div class="empty">${esc(err.message || "无法打开乐谱册")}</div>`;
+    });
+    return;
+  }
   if (dest === "library") {
     page.innerHTML = `<div class="line top"><h2>课程库　<small id="count"></small></h2><div class="push"></div><button class="border" id="findText">${icon("search")}搜全库字幕</button></div><br>${choices(true)}<div class="grid"></div>`;
     const draw = () => {
@@ -1242,7 +1293,7 @@ function navigate(dest, topic) {
     bindSearch(page, draw);
     draw();
     click("findText", findText);
-  } else {
+  } else if (dest === "history") {
     const data = Array.from({ length: 7 }, (_, i) => {
       const d = new Date();
       d.setDate(d.getDate() - 6 + i);
@@ -1266,7 +1317,7 @@ function navigate(dest, topic) {
   }
   icons();
 }
-for (const name of ["studio", "library", "universe", "history"])
+for (const name of ["studio", "library", "universe", "history", "scorebook"])
   click(name, () => navigate(name));
 click("today", () => navigate("history"));
 click("help", () =>

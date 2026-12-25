@@ -4,6 +4,7 @@ import reading_api
 import qa
 import score_api
 import course_score_api
+import score_book_api
 import violin_samples
 import re
 import threading
@@ -32,6 +33,11 @@ SCORE_V3_STATIC = {
     "/score-v3/render-test.js": "static/score-v3/render-test.js",
     "/score-v3/layout-test": "static/score-v3/layout-test.html",
     "/score-v3/layout-test.js": "static/score-v3/layout-test.js",
+    "/score-v3/validation-test": "static/score-v3/validation-test.html",
+    "/score-v3/validation-test.js": "static/score-v3/validation-test.js",
+    "/score-v3/proof-test": "static/score-v3/proof-test.html",
+    "/score-v3/proof-test.js": "static/score-v3/proof-test.js",
+    "/score-v3/ui/actions.js": "static/score-v3/ui/actions.js",
     "/score-v3/layout/index.js": "static/score-v3/layout/index.js",
     "/score-v3/layout/scene.js": "static/score-v3/layout/scene.js",
     "/score-v3/layout/beams.js": "static/score-v3/layout/beams.js",
@@ -54,6 +60,7 @@ SCORE_V3_STATIC = {
     "/score-v3/domain/references.js": "static/score-v3/domain/references.js",
     "/score-v3/domain/capabilities.js": "static/score-v3/domain/capabilities.js",
     "/score-v3/indexes/measure-inspection.js": "static/score-v3/indexes/measure-inspection.js",
+    "/score-v3/validation/inspect.js": "static/score-v3/validation/inspect.js",
     "/score-v3/indexes/read-index.js": "static/score-v3/indexes/read-index.js",
     "/score-v3/adapters/import-inspection.js": "static/score-v3/adapters/import-inspection.js",
     "/score-v3/adapters/legacy-fields.js": "static/score-v3/adapters/legacy-fields.js",
@@ -76,6 +83,8 @@ SCORE_V3_STATIC = {
     "/score-v3/commands/headers.js": "static/score-v3/commands/headers.js",
     "/score-v3/commands/measures.js": "static/score-v3/commands/measures.js",
     "/score-v3/commands/structure.js": "static/score-v3/commands/structure.js",
+    "/score-v3/commands/review.js": "static/score-v3/commands/review.js",
+    "/score-v3/validation/export-report.js": "static/score-v3/validation/export-report.js",
 }
 save = Path(os.getenv("VIOLIN_STATE", "data/study.json"))
 state = (
@@ -207,6 +216,32 @@ class Handler(BaseHTTPRequestHandler):
                 return self.respond(course_score_api.save_lesson(lesson_id, payload))
             except (ValueError, TypeError) as e:
                 return self.respond({"error": str(e)[:160]})
+        book_path = self.path.split("?")[0]
+        if book_path == "/score-book/imported" or book_path.startswith("/score-book/imported/"):
+            try:
+                size = int(self.headers.get("Content-Length", "0"))
+                if book_path.endswith("/delete"):
+                    if size < 0 or size > 4096:
+                        return self.send_error(413)
+                    if size:
+                        self.rfile.read(size)
+                    match = re.fullmatch(r"/score-book/imported/([0-9a-f]{32})/delete", book_path)
+                    if not match:
+                        return self.send_error(400)
+                    return self.respond(score_book_api.delete_imported(match[1]))
+                if not 0 < size <= score_book_api.MAX_SCORE_BYTES:
+                    return self.send_error(413)
+                payload = json.loads(self.rfile.read(size))
+                if book_path == "/score-book/imported":
+                    return self.respond(score_book_api.create_imported(payload))
+                match = re.fullmatch(r"/score-book/imported/([0-9a-f]{32})", book_path)
+                if not match:
+                    return self.send_error(400)
+                return self.respond(score_book_api.save_imported(match[1], payload))
+            except FileNotFoundError as e:
+                return self.respond({"error": str(e)[:160]})
+            except (ValueError, TypeError) as e:
+                return self.respond({"error": str(e)[:160]})
         if self.path in ("/ask", "/note-skills"):
             try:
                 size = int(self.headers.get("Content-Length", 0))
@@ -311,6 +346,16 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/init":
             with lock:
                 return self.respond(dict(library=library, state=state))
+        if path == "/score-book":
+            return self.respond(score_book_api.list_catalog(library))
+        imported = re.fullmatch(r"/score-book/imported/([0-9a-f]{32})", path)
+        if imported:
+            try:
+                return self.respond(score_book_api.get_imported(imported[1]))
+            except FileNotFoundError:
+                return self.send_error(404)
+            except ValueError:
+                return self.send_error(400)
         cs = re.fullmatch(r"/course-score/(\d+)", path)
         if cs and 1 <= int(cs[1]) <= len(library):
             return self.respond(course_score_api.get_lesson(int(cs[1])))
@@ -350,6 +395,7 @@ class Handler(BaseHTTPRequestHandler):
             "/score.js",
             "/score-capture-core.js",
             "/score-capture.js",
+            "/score-book.js",
             "/score-editor.js",
             "/score-playback.js",
             "/score-practice.js",
@@ -392,8 +438,9 @@ class Handler(BaseHTTPRequestHandler):
             else "max-age=86400" if p.suffix in [".jpg", ".mp4"] else "no-cache",
         )
         if path in SCORE_V3_STATIC:
-            connect = "'self'" if path in ["/score-v3/storage-test", "/score-v3/render-test", "/score-v3/layout-test"] else "'none'"
-            self.send_header("Content-Security-Policy", f"default-src 'none'; script-src 'self'; style-src 'self'; connect-src {connect}; base-uri 'none'; form-action 'none'")
+            connect = "'self'" if path in ["/score-v3/storage-test", "/score-v3/render-test", "/score-v3/layout-test", "/score-v3/validation-test", "/score-v3/proof-test"] else "'none'"
+            images = " img-src 'self' data: blob:;" if path in ["/score-v3/layout-test", "/score-v3/validation-test", "/score-v3/proof-test"] else ""
+            self.send_header("Content-Security-Policy", f"default-src 'none'; script-src 'self'; style-src 'self'; connect-src {connect};{images} base-uri 'none'; form-action 'none'")
             self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.end_headers()

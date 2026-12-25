@@ -8,6 +8,16 @@
 
 点击右上角「乐谱识别」，选择图片或 PDF 指定页。Page-OMR 在本地 CPU 全精度推理，并列呈现原谱及音符列表；核对后可导出结构化 JSON，另可下载模型原始 Kern。识别结果需要人工校对，尚未接入自动跟谱或音准评分。安装和示例验证见 `omr/README.md`。如果旧服务仍在运行，先退出弦间、双击停止本地服务.command，再重新打开弦间.app。
 
+## 课程乐谱采集
+
+在练习室播放课程视频，暂停到出现五线谱的画面，点「采集乐谱」或按 S。每课首次会要求在画面上框选固定截图区域；之后该课重复使用同一区域，可在「课程乐谱」页点「调整区域」。换课后不会沿用上一课的框选，因为有的课谱在画面底部，有的在右侧。采集会暂停视频、退出剧场模式并取消 2× 放大，截图按视频时间排队做本地 Page-OMR，不打断继续看课。
+
+识别完成后按视频时间自动合并。完全相同的截图会跳过；谱面几乎相同、边界小节重叠、或一段被另一段整段包含时，会停在待确认，不会自动删掉重复乐句。全部片段处理完后，可在「课程乐谱」里统一校对或跟谱练习；点片段时间或校对页的「跳回视频」回到对应画面。原始截图、合并谱和校对稿保存在 `data/course-scores/`，属于个人数据，需自行备份。
+
+## 乐谱册
+
+顶部「乐谱册」汇总两类乐谱：右上角「乐谱识别 / 乐谱练习」产生的导入谱，以及各课「课程乐谱」。导入谱识别、打开校对稿或继续编辑后会写入 `data/score-book/`，不再只留一份浏览器草稿；换一份新谱会另存，不会覆盖册里已有的导入谱。课程乐谱仍按课保存在 `data/course-scores/`，册中可直接校对、练习或回到该课。浏览器里若还留着旧草稿，打开应用时会迁入乐谱册。`data/score-book/` 与课程乐谱一样属于个人数据，需自行备份。
+
 ## 课程大脑 · 第一阶段
 
 打开「知识宇宙」进入当前课。输入三位课号（例如 019）、技能或曲名，在左侧选择课程。顶部列出目标、建议先学与任务。关系图中的课程连线表示所属主题，技能连线表示建议先修，曲目连线表示相关技术。
@@ -106,7 +116,7 @@
 | `data/deep-reading.sqlite3` | `python3 deep_read.py` |
 | `data/SRT/`、`data/字幕检查.csv`、`data/弦间-Qwen3字幕*.zip` | `python3 export_subtitles.py` |
 | `data/sub/`（本地 Whisper 逐段转写） | `python3 transcribe.py`（需要 `videos/` 与 `engine/`） |
-| `data/study.json`、`data/universe-edits.json`、`data/course-scores/` | 个人学习记录，不入库也不可重建；首次启动自动创建 `study.json`，其余请从备份恢复 |
+| `data/study.json`、`data/universe-edits.json`、`data/course-scores/`、`data/score-book/` | 个人学习记录，不入库也不可重建；首次启动自动创建 `study.json`，其余请从备份恢复 |
 | `data/server.log`、`data/server.pid`、各类缓存 | 运行时自动生成 |
 
 芯片适配：`macos/build.sh` 与 `engine/setup-engine.sh` 都在本机编译原生架构（Apple Silicon 生成 arm64，Intel 生成 x86_64），Whisper 模型与字幕数据与架构无关；Page-OMR 固定的依赖均有 arm64 wheel。目前整机恢复只在 Intel Mac 上验证过，Apple Silicon 尚未实测。

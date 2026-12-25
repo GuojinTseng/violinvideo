@@ -8,12 +8,22 @@
 <body>
 <main class="comparison">
 <header><a href="/score-v3">返回只读预览</a><h1>V3 排版与命中</h1><p>固定测试副本 · 只读排版，不保存、不编辑、不播放。</p></header>
-<section class="actions"><button id="run">加载固定样本并排版</button><a href="/score-v3/render-test">旧绘谱器对照</a></section>
+<section class="actions">
+<button id="run">加载固定样本并排版</button>
+<button id="zoom-100" type="button" disabled>100%</button>
+<button id="zoom-150" type="button" disabled>150%</button>
+<button id="zoom-200" type="button" disabled>200%</button>
+<button id="width-wide" type="button" disabled>宽</button>
+<button id="width-narrow" type="button" disabled>窄 360</button>
+<a href="/score-v3/render-test">旧绘谱器对照</a>
+</section>
 <p id="status" role="status" aria-live="polite">尚未运行。</p>
 <section id="content" hidden>
 <p id="summary"></p>
-<div id="score" class="staff-view"></div>
-<p id="hit"></p>
+<div class="comparison-panels">
+<section><h2>识别预览</h2><p id="original-note">没有可用预览图时只显示校对排版。</p><img id="original" alt="固定样本预览图" hidden></section>
+<section><h2>V3 排版</h2><div id="score" class="staff-view"></div><p id="hit"></p></section>
+</div>
 <h2>冲突与未完整显示项</h2><ul id="issues"></ul>
 </section>
 </main>

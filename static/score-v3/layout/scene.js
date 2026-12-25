@@ -2,7 +2,7 @@
 // mutated. Overflow expands spacing or sets scroll instead of dropping ink.
 import {buildReadIndex} from "../indexes/read-index.js";
 import {compare,ZERO} from "../fraction.js";
-import {contextAt,headerMarks,keyAlter,staffList} from "./context.js";
+import {contextAt,headerMarks,keyAlter,layoutHeaders,staffList} from "./context.js";
 import {layoutBeam,unbeamedStem} from "./beams.js";
 import {hitTest} from "./hit.js";
 import {scaleScene} from "./scale.js";
@@ -25,7 +25,7 @@ function pointOf(anchor,s,placedHeads,headsByEvent,events){
 export function layoutScore(doc,options={}){
   const index=options.index??buildReadIndex(doc),s=doc.score;
   const width=Math.max(320,options.width??720),zoom=options.zoom??1,selected=options.selected??null;
-  const showPractice=!!options.showPractice,staves=staffList(doc),conflicts=[],unsupported=[],primitives=[],hits=[],columns=[];
+  const showPractice=!!options.showPractice,caret=options.caret??null,staves=staffList(doc),conflicts=[],unsupported=[],primitives=[],hits=[],columns=[];
   const placedHeads=new Map();
   let yCursor=48,maxRight=width,scroll=false;
   const systems=[];
@@ -40,7 +40,8 @@ export function layoutScore(doc,options={}){
     }
     offsets.sort(compare);
     if(!offsets.length)offsets.push(ZERO);
-    const leftPad=72,rightPad=24;
+    const headerWidth=Math.max(0,...staves.map(staff=>layoutHeaders(headerMarks(doc,index,staff.id,measureId),contextAt(doc,index,staff.id,measureId,ZERO).clef??{kind:"clef",sign:"G",line:2,octaves:0},0,40).width));
+    const leftPad=Math.max(72,28+headerWidth),rightPad=24;
     const cols=offsets.map(offset=>{
       const at=measureEvents.filter(id=>s.events[id].position.kind!=="grace"&&compare(index.positionOf(id).offset,offset)===0);
       let left=HEAD_W/2+8,right=HEAD_W/2+8,weight=0.25;
@@ -73,11 +74,10 @@ export function layoutScore(doc,options={}){
       const clef=ctx.clef??{kind:"clef",sign:"G",line:2,octaves:0};
       const staffTop=yCursor,staffBottom=staffTop+4*STEP,midY=staffTop+2*STEP;
       staffBands.push({staffId:staff.id,staffTop,staffBottom,midY,clef,ctx});
-      const headers=headerMarks(doc,index,staff.id,measureId);
-      let hx=16;
-      for(const h of headers){
-        primitives.push({kind:"header",objectId:h.id,measureId,staffId:staff.id,x:hx,y:staffTop+20,text:h.kind});
-        hits.push({objectId:h.id,kind:"mark",box:box(hx,staffTop,28,40)});hx+=28;
+      const headers=layoutHeaders(headerMarks(doc,index,staff.id,measureId),clef,staffTop,staffBottom);
+      for(const h of headers.items){
+        primitives.push({kind:"header",objectId:h.id,measureId,staffId:staff.id,header:h.kind,x:h.x,y:h.y,text:h.text??"",glyphs:h.glyphs??null,beats:h.beats??null,unit:h.unit??null,staffTop,staffBottom});
+        hits.push({objectId:h.id,kind:"mark",box:box(h.x,staffTop-14,h.w,54)});
       }
       const barState=new Map();
       const staffEvents=measureEvents.filter(id=>(s.heads[index.headsFor(id)[0]]?.staff??s.events[id].staff)===staff.id||s.events[id].staff===staff.id);
@@ -148,6 +148,11 @@ export function layoutScore(doc,options={}){
       }
       yCursor=staffBottom+56;
       staffBands.at(-1).events=staffEvents;
+    }
+    if(staffBands.length){
+      const top=staffBands[0].staffTop,bot=staffBands.at(-1).staffBottom,x=measureRight-10;
+      primitives.push({kind:"barline",objectId:measureId,measureId,x,y1:top,y2:bot});
+      hits.push({objectId:measureId,kind:"barline",box:box(x-5,top-2,10,bot-top+4)});
     }
     const midY=staffBands[0]?.midY??staffTop0+20,here=index.measureOrdinal(measureId);
     const beamIds=Object.entries(s.relations).filter(([,r])=>r.kind==="beam"&&r.members.some(id=>index.positionOf(id)?.measure===measureId));
@@ -259,6 +264,16 @@ export function layoutScore(doc,options={}){
   if(selected){
     const head=placedHeads.get(selected);
     if(head)primitives.push({kind:"selection",objectId:selected,box:box(head.x-HEAD_W/2-2,head.y-HEAD_H/2-2,HEAD_W+4,HEAD_H+4)});
+    else{
+      const hit=hits.find(item=>item.objectId===selected);
+      if(hit)primitives.push({kind:"selection",objectId:selected,box:hit.box});
+    }
+  }
+  if(caret?.measureId&&caret.offset){
+    const col=columns.find(c=>c.measureId===caret.measureId&&c.offset.num===caret.offset.num&&c.offset.den===caret.offset.den);
+    const system=systems.find(item=>item.measureId===caret.measureId);
+    const band=system?.staffBands.find(item=>item.staffId===caret.staffId)??system?.staffBands[0];
+    if(col&&band)primitives.push({kind:"caret",measureId:caret.measureId,x:col.x,y1:band.staffTop-8,y2:band.staffBottom+8});
   }
   const height=Math.ceil(yCursor+16),sceneWidth=Math.ceil(maxRight);
   const scene={width:sceneWidth,height,scroll,zoom:1,systems,columns,primitives,hits,conflicts,unsupported,

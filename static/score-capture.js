@@ -2,10 +2,13 @@ import {
   normalizeCrop,
   videoContentRect,
   cropToVideoPixels,
+  cropForLesson,
   sortCaptures,
   findExactImageDuplicate,
   classifyCapture,
   mergeCapturesToScore,
+  reclassifyUnresolved,
+  reconcileEditedScore,
 } from "./score-capture-core.js";
 
 const esc = (s) =>
@@ -50,11 +53,13 @@ export function createCourseScoreController({
   onToast,
   onOpenScore,
   onRefresh,
+  onPrepareCapture,
 }) {
   const cache = new Map();
   const queue = [];
   let working = false;
   let activeCropCleanup = null;
+  let persistChain = Promise.resolve();
 
   async function loadLessonState(lessonId, force = false) {
     if (!lessonId) return null;
@@ -63,18 +68,16 @@ export function createCourseScoreController({
     if (!res.ok) throw Error(`加载课程乐谱失败 (${res.status})`);
     const data = await res.json();
     data.captures = Array.isArray(data.captures) ? data.captures : [];
+    if (!Number.isInteger(data.revision) || data.revision < 0) data.revision = 0;
     cache.set(lessonId, data);
-    // Resume any interrupted pending/recognizing captures only if user triggers re-recognize;
-    // mark stale "recognizing" from a previous closed session as "error" so UI isn't stuck.
-    let stale = false;
+    const lessonTitle = currentLessonInfo()?.title || "";
     for (const c of data.captures) {
       if ((c.status === "recognizing" || c.status === "pending") && !queue.some((q) => q.captureId === c.id)) {
-        c.status = "error";
-        c.error = "上次识别未完成，请点击重新识别。";
-        stale = true;
+        c.status = "pending";
+        c.error = null;
+        enqueueRecognition(lessonId, lessonTitle, c.id);
       }
     }
-    if (stale) await persistLesson(lessonId);
     return data;
   }
 
@@ -82,13 +85,23 @@ export function createCourseScoreController({
     return getLesson?.() || null;
   }
 
-  async function persistLesson(lessonId) {
+  function stripStoredOmr(omr) {
+    if (!omr || typeof omr !== "object") return omr;
+    const copy = { ...omr };
+    delete copy.preview;
+    delete copy.kern;
+    delete copy.originalKern;
+    return copy;
+  }
+
+  async function persistLessonNow(lessonId) {
     const data = cache.get(lessonId);
     if (!data) return;
     const res = await fetch(`/course-score/${lessonId}/state`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        revision: data.revision ?? 0,
         captures: data.captures,
         mergedScore: data.mergedScore,
         editedScore: data.editedScore,
@@ -97,15 +110,37 @@ export function createCourseScoreController({
     });
     if (!res.ok) throw Error(`保存课程乐谱失败 (${res.status})`);
     const saved = await res.json();
-    if (saved.error) throw Error(saved.error);
+    if (saved.error) {
+      const err = Error(saved.error);
+      err.conflict = !!saved.conflict;
+      throw err;
+    }
     data.updatedAt = saved.updatedAt;
+    if (Number.isInteger(saved.revision)) data.revision = saved.revision;
+  }
+
+  function persistLesson(lessonId) {
+    const run = persistChain.then(() => persistLessonNow(lessonId), () => persistLessonNow(lessonId));
+    persistChain = run.catch(() => {});
+    return run;
   }
 
   function rebuildMerged(lessonId, lessonTitle = "") {
     const data = cache.get(lessonId);
     if (!data) return;
     data.captures = sortCaptures(data.captures);
+    reclassifyUnresolved(data.captures);
     data.mergedScore = mergeCapturesToScore(data.captures, { lessonId, lessonTitle });
+    if (data.editedScore) {
+      data.editedScore = reconcileEditedScore(data.editedScore, data.mergedScore);
+      if (!data.editedScore) data.editedAt = null;
+    }
+  }
+
+  function unresolvedCount(captures) {
+    return (captures || []).filter((c) =>
+      ["pending", "recognizing", "duplicate_suspect", "overlap_pending"].includes(c.status),
+    ).length;
   }
 
   function notifyRefresh() {
@@ -132,7 +167,7 @@ export function createCourseScoreController({
           });
           const omr = await res.json();
           if (!res.ok || omr.error) throw Error(omr.error || `识别失败 (${res.status})`);
-          cap.omr = omr;
+          cap.omr = stripStoredOmr(omr);
           cap.error = null;
           const others = data.captures.filter((c) => c.id !== cap.id);
           const verdict = classifyCapture(cap, others);
@@ -142,8 +177,8 @@ export function createCourseScoreController({
           cap.overlapInfo = verdict.overlapInfo;
           cap.trimStart = 0;
           cap.trimEnd = 0;
+          rebuildMerged(job.lessonId, job.lessonTitle);
           if (cap.status === "merged") {
-            rebuildMerged(job.lessonId, job.lessonTitle);
             onToast?.(`片段 ${fmt(cap.videoTime)} 已识别并合并`);
           } else if (cap.status === "duplicate_suspect") {
             onToast?.(`片段 ${fmt(cap.videoTime)} 疑似与 ${fmt(cap.duplicateTime)} 重复，请确认`);
@@ -152,12 +187,16 @@ export function createCourseScoreController({
           }
           await persistLesson(job.lessonId);
         } catch (err) {
-          cap.status = "error";
-          cap.error = err.message || "识别失败";
-          try {
-            await persistLesson(job.lessonId);
-          } catch {}
-          onToast?.(`片段 ${fmt(cap.videoTime)} 识别失败：${cap.error}`);
+          if (cap.omr) {
+            onToast?.(`片段 ${fmt(cap.videoTime)} 已识别，但保存失败：${err.message || "请重试"}`);
+          } else {
+            cap.status = "error";
+            cap.error = err.message || "识别失败";
+            try {
+              await persistLesson(job.lessonId);
+            } catch {}
+            onToast?.(`片段 ${fmt(cap.videoTime)} 识别失败：${cap.error}`);
+          }
         }
         notifyRefresh();
       }
@@ -180,11 +219,18 @@ export function createCourseScoreController({
     }
   }
 
-  function openCropSelector({ captureAfter = false } = {}) {
+  async function openCropSelector({ captureAfter = false } = {}) {
     closeCropSelector();
+    onPrepareCapture?.();
     if (!video || !video.videoWidth || !video.videoHeight) {
       onToast?.("请等待视频画面加载完成后再框选区域");
       return;
+    }
+    const lessonId = currentLessonInfo()?.id;
+    if (lessonId && !cache.has(lessonId)) {
+      try {
+        await loadLessonState(lessonId);
+      } catch {}
     }
     if (!video.paused) video.pause();
 
@@ -208,7 +254,13 @@ export function createCourseScoreController({
     const box = overlay.querySelector(".score-crop-box");
     const info = overlay.querySelector(".score-crop-info");
 
-    let draft = normalizeCrop(getCrop?.()) || { x: 0.04, y: 0.62, w: 0.92, h: 0.34 };
+    let draft =
+      cropForLesson(getCrop?.(), cache.get(currentLessonInfo()?.id)?.captures) || {
+        x: 0.04,
+        y: 0.62,
+        w: 0.92,
+        h: 0.34,
+      };
     let rect = null;
     let dragging = null;
 
@@ -331,16 +383,24 @@ export function createCourseScoreController({
   async function captureNow() {
     const lesson = currentLessonInfo();
     if (!lesson?.id) return;
-    const crop = normalizeCrop(getCrop?.());
+    onPrepareCapture?.();
+    if (video && !video.paused) video.pause();
+    let data;
+    try {
+      data = await loadLessonState(lesson.id);
+    } catch (err) {
+      onToast?.(err.message || "加载课程乐谱失败");
+      return;
+    }
+    const crop = cropForLesson(getCrop?.(), data?.captures);
     if (!crop) {
-      onToast?.("首次采集：请先在视频上框选固定乐谱区域");
+      onToast?.("本课首次采集：请先在视频上框选固定乐谱区域");
       openCropSelector({ captureAfter: true });
       return;
     }
     try {
       const { blob, width, height } = await grabCroppedPng(crop);
       const videoTime = Number((video.currentTime || 0).toFixed(2));
-      const data = await loadLessonState(lesson.id);
 
       const uploadRes = await fetch(`/course-score/${lesson.id}/image`, {
         method: "POST",
@@ -401,7 +461,13 @@ export function createCourseScoreController({
       cap.duplicateTime = null;
     }
     rebuildMerged(lessonId, currentLessonInfo()?.title || "");
-    await persistLesson(lessonId);
+    try {
+      await persistLesson(lessonId);
+    } catch (err) {
+      onToast?.(err.message || "保存课程乐谱失败");
+      notifyRefresh();
+      return;
+    }
     onToast?.(keep ? "已保留并合并该片段" : "已丢弃重复采集");
     notifyRefresh();
   }
@@ -415,8 +481,8 @@ export function createCourseScoreController({
     } else {
       const info = cap.overlapInfo;
       if (mode === "trim" && info) {
-        cap.trimStart = info.direction === "prev" ? info.count : 0;
-        cap.trimEnd = info.direction === "next" ? info.count : 0;
+        cap.trimStart = info.prev?.count || (info.direction === "prev" ? info.count : 0);
+        cap.trimEnd = info.next?.count || (info.direction === "next" ? info.count : 0);
       } else {
         cap.trimStart = 0;
         cap.trimEnd = 0;
@@ -425,7 +491,13 @@ export function createCourseScoreController({
       cap.overlapInfo = null;
     }
     rebuildMerged(lessonId, currentLessonInfo()?.title || "");
-    await persistLesson(lessonId);
+    try {
+      await persistLesson(lessonId);
+    } catch (err) {
+      onToast?.(err.message || "保存课程乐谱失败");
+      notifyRefresh();
+      return;
+    }
     onToast?.(mode === "discard" ? "已丢弃该片段" : mode === "trim" ? "已去除重叠小节并合并" : "已保留全部小节并合并");
     notifyRefresh();
   }
@@ -435,7 +507,13 @@ export function createCourseScoreController({
     if (!data) return;
     data.captures = data.captures.filter((c) => c.id !== captureId);
     rebuildMerged(lessonId, currentLessonInfo()?.title || "");
-    await persistLesson(lessonId);
+    try {
+      await persistLesson(lessonId);
+    } catch (err) {
+      onToast?.(err.message || "保存课程乐谱失败");
+      notifyRefresh();
+      return;
+    }
     onToast?.("已删除采集片段");
     notifyRefresh();
   }
@@ -448,7 +526,13 @@ export function createCourseScoreController({
     cap.error = null;
     cap.duplicateOf = null;
     cap.overlapInfo = null;
-    await persistLesson(lessonId);
+    try {
+      await persistLesson(lessonId);
+    } catch (err) {
+      onToast?.(err.message || "保存课程乐谱失败");
+      notifyRefresh();
+      return;
+    }
     notifyRefresh();
     enqueueRecognition(lessonId, currentLessonInfo()?.title || "", captureId);
   }
@@ -462,6 +546,10 @@ export function createCourseScoreController({
       onToast?.("本课还没有可校对的已合并乐谱");
       return;
     }
+    if (unresolvedCount(data.captures)) {
+      onToast?.("还有未完成识别或待确认的片段，处理完再校对");
+      return;
+    }
     onOpenScore?.(mode, {
       lessonId: lesson.id,
       lessonTitle: lesson.title,
@@ -469,8 +557,9 @@ export function createCourseScoreController({
       initialMeasure,
       onJumpVideo: (targetLesson, time) => onJumpVideo?.(targetLesson, time),
       onSave: async (exported) => {
-        const latest = await loadLessonState(lesson.id);
-        latest.editedScore = exported;
+        await persistChain;
+        const latest = (await loadLessonState(lesson.id)) || cache.get(lesson.id);
+        latest.editedScore = reconcileEditedScore(exported, latest.mergedScore) || exported;
         latest.editedAt = Date.now();
         await persistLesson(lesson.id);
       },
@@ -491,22 +580,21 @@ export function createCourseScoreController({
     }
     if (currentLessonInfo()?.id !== lesson.id) return;
 
-    const crop = normalizeCrop(getCrop?.());
+    const crop = cropForLesson(getCrop?.(), data.captures);
     const merged = data.mergedScore;
     const activeScore = data.editedScore || merged;
     const segByCapture = new Map(
       (merged?.captureSources?.segments || []).map((s) => [s.captureId, s]),
     );
-    const pendingCount = data.captures.filter((c) =>
-      ["pending", "recognizing", "duplicate_suspect", "overlap_pending"].includes(c.status),
-    ).length;
+    const pendingCount = unresolvedCount(data.captures);
+    const reviewReady = !!activeScore && !pendingCount;
 
     filters.innerHTML = `
       <div class="course-score-toolbar">
         <button type="button" class="primary" data-cs-action="capture">采集乐谱 <kbd>S</kbd></button>
         <button type="button" class="border" data-cs-action="crop">${crop ? "调整区域" : "框选区域"}</button>
-        <button type="button" class="border" data-cs-action="review" ${activeScore ? "" : "disabled"}>统一校对</button>
-        <button type="button" class="border" data-cs-action="practice" ${activeScore ? "" : "disabled"}>跟谱练习</button>
+        <button type="button" class="border" data-cs-action="review" ${reviewReady ? "" : "disabled"}>统一校对</button>
+        <button type="button" class="border" data-cs-action="practice" ${reviewReady ? "" : "disabled"}>跟谱练习</button>
       </div>
       <div class="course-score-summary">
         <span>${
@@ -546,13 +634,38 @@ export function createCourseScoreController({
             `;
           } else if (c.status === "overlap_pending" && c.overlapInfo) {
             const o = c.overlapInfo;
-            const pos = o.direction === "prev" ? `前 ${o.count} 小节` : `后 ${o.count} 小节`;
-            detail = `<div class="cs-notice">与 ${fmt(o.otherTime)} 存在 ${o.count} 小节重叠（本段第 ${o.currRange[0]}–${o.currRange[1]} 小节）</div>`;
+            if (o.kind === "containment") {
+              const where =
+                o.direction === "contained"
+                  ? `本段 ${o.count} 小节已包含在 ${fmt(o.otherTime)} 的第 ${o.otherRange[0]}–${o.otherRange[1]} 小节中`
+                  : `本段包含 ${fmt(o.otherTime)} 的全部 ${o.count} 小节`;
+              detail = `<div class="cs-notice">${where}（若为重复乐句可保留）</div>`;
+              actions = `
+                <button type="button" class="primary" data-cs-cap="${esc(c.id)}" data-cs-op="ov-drop">丢弃</button>
+                <button type="button" class="border" data-cs-cap="${esc(c.id)}" data-cs-op="ov-keep">仍保留合并</button>
+              `;
+            } else {
+            const parts = [];
+            if (o.prev) parts.push(`前 ${o.prev.count} 小节与 ${fmt(o.prev.otherTime)}`);
+            if (o.next) parts.push(`后 ${o.next.count} 小节与 ${fmt(o.next.otherTime)}`);
+            if (!parts.length) {
+              parts.push(
+                `${o.direction === "prev" ? "前" : "后"} ${o.count} 小节与 ${fmt(o.otherTime)}`,
+              );
+            }
+            const skip = [
+              o.prev || o.direction === "prev" ? `前 ${o.prev?.count || o.count}` : "",
+              o.next || o.direction === "next" ? `后 ${o.next?.count || o.count}` : "",
+            ]
+              .filter(Boolean)
+              .join("、");
+            detail = `<div class="cs-notice">重叠：${parts.join("；")}</div>`;
             actions = `
-              <button type="button" class="primary" data-cs-cap="${esc(c.id)}" data-cs-op="ov-trim">去重合并（跳过${pos}）</button>
+              <button type="button" class="primary" data-cs-cap="${esc(c.id)}" data-cs-op="ov-trim">去重合并（跳过${skip}）</button>
               <button type="button" class="border" data-cs-cap="${esc(c.id)}" data-cs-op="ov-keep">全部保留</button>
               <button type="button" class="border" data-cs-cap="${esc(c.id)}" data-cs-op="ov-drop">丢弃</button>
             `;
+            }
           } else if (c.status === "error") {
             detail = `<div class="cs-notice cs-error">${esc(c.error || "识别失败")}</div>`;
           } else if (c.trimStart || c.trimEnd) {
@@ -589,7 +702,7 @@ export function createCourseScoreController({
 
     foot.textContent = crop
       ? `固定区域已设（${Math.round(crop.w * 100)}% × ${Math.round(crop.h * 100)}%）· 原始截图已本地保留`
-      : "首次点击「采集乐谱」将引导框选固定截图区域";
+      : "本课首次点击「采集乐谱」将引导框选固定截图区域";
 
     filters.onclick = async (e) => {
       const btn = e.target.closest("[data-cs-action]");
@@ -617,6 +730,10 @@ export function createCourseScoreController({
       }
       const openBtn = e.target.closest("[data-cs-open-bar]");
       if (openBtn) {
+        if (unresolvedCount(data.captures)) {
+          onToast?.("还有未完成识别或待确认的片段，处理完再校对");
+          return;
+        }
         openCourseScore("correction", Number(openBtn.dataset.csOpenBar));
         return;
       }

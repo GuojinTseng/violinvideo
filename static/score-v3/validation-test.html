@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>弦间 · V3 校验定位</title>
+<link rel="stylesheet" href="/score-v3/preview.css">
+</head>
+<body>
+<main class="comparison">
+<header><a href="/score-v3">返回只读预览</a><h1>V3 校验定位</h1><p>固定测试副本 · 只读诊断，不保存、不确认、不编辑。</p></header>
+<section class="actions">
+<button id="run">加载固定样本并校验</button>
+<button id="prev" type="button" disabled>上一条</button>
+<button id="next" type="button" disabled>下一条</button>
+<a href="/score-v3/layout-test">排版命中</a>
+</section>
+<p id="status" role="status" aria-live="polite">尚未运行。</p>
+<section id="content" hidden>
+<p id="summary"></p>
+<div class="comparison-panels">
+<section><h2>识别预览</h2><p id="original-note">没有可用预览图时只显示校对排版。</p><img id="original" alt="固定样本预览图" hidden></section>
+<section><h2>V3 排版</h2><div id="score" class="staff-view"></div><p id="locate"></p></section>
+</div>
+<h2>待核对</h2>
+<p id="count"></p>
+<ol id="findings"></ol>
+</section>
+</main>
+<script type="module" src="/score-v3/validation-test.js"></script>
+</body>
+</html>

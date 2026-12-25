@@ -1,0 +1,36 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {migrateLegacy} from "./static/score-v3/adapters/legacy-migration.js";
+import {layoutScore,sceneSVG} from "./static/score-v3/layout/index.js";
+import {inspectScore} from "./static/score-v3/validation/inspect.js";
+import {panelFor,commandFor,candidateLabel,voicesForStaff} from "./static/score-v3/ui/actions.js";
+const schema=JSON.parse(readFileSync("docs/score-v3/document.schema.json"));
+const fixture=await migrateLegacy(readFileSync("docs/score-v3/fixtures/old-autosave.json"),schema);
+assert.equal(fixture.status,"ready");
+test("S6.3 blank insert asks for a voice when several share the staff and draws a caret",()=>{
+  const doc=fixture.document,index=fixture.index,staff=Object.keys(doc.score.staves)[0];
+  assert.ok(voicesForStaff(doc,staff).length>1);
+  const blank={status:"blank",measureId:doc.score.measureOrder[0],offset:{num:"0",den:"1"},staffId:staff};
+  const ask=panelFor(doc,index,blank);
+  assert.equal(ask.needVoice,true);assert.equal(commandFor(ask,"addRest",{duration:{kind:"written",base:{num:"1",den:"4"},dots:0}}),null);
+  const voice=voicesForStaff(doc,staff)[0];
+  const ready=panelFor(doc,index,blank,{voiceId:voice.id});
+  assert.equal(ready.needVoice,false);assert.deepEqual(ready.common.map(a=>a.label),["在此加音","添加休止符"]);
+  const rest=commandFor(ready,"addRest",{duration:{kind:"written",base:{num:"1",den:"4"},dots:0}});
+  assert.equal(rest.kind,"addEvent");assert.equal(rest.eventKind,"rest");assert.equal(rest.voiceId,voice.id);
+  const scene=layoutScore(doc,{index,width:720,caret:{measureId:blank.measureId,offset:blank.offset,staffId:staff}});
+  assert.equal(scene.primitives.filter(p=>p.kind==="caret").length,1);
+  assert.match(sceneSVG(scene),/score-caret/);
+  const later=scene.systems[2],band=later.staffBands[0],midY=(band.staffTop+band.staffBottom)/2;
+  const laterHit=scene.columns.filter(c=>c.measureId===later.measureId).map(c=>scene.hit((c.left+c.right)/2,midY)).find(hit=>hit.status==="blank");
+  assert.ok(laterHit);assert.equal(laterHit.measureId,later.measureId);
+});
+test("S6.3 overlapping candidates name pitch and voice, review count stays textual",()=>{
+  const doc=fixture.document,index=fixture.index,headId=Object.keys(doc.score.heads)[0];
+  const label=candidateLabel(doc,index,{kind:"head",objectId:headId});
+  assert.match(label,/声部/);assert.doesNotMatch(label,/obj-/);
+  const report=inspectScore(fixture,{schema});
+  assert.ok(report.findings.length>=1);
+  assert.equal(report.findings.every(item=>typeof item.message==="string"&&item.message.length>0),true);
+});

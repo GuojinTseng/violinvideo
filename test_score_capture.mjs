@@ -6,10 +6,13 @@ import {
   normalizeCrop,
   videoContentRect,
   cropToVideoPixels,
+  cropForLesson,
   sortCaptures,
   findExactImageDuplicate,
   classifyCapture,
   mergeCapturesToScore,
+  reclassifyUnresolved,
+  reconcileEditedScore,
 } from "./static/score-capture-core.js";
 import { ScoreEditor } from "./static/score-editor.js";
 import { migrateLegacy } from "./static/score-v3/adapters/legacy-migration.js";
@@ -208,4 +211,216 @@ test("merged course score loads cleanly in ScoreEditor and migrates cleanly to V
   const v3 = await migrateLegacy(JSON.stringify(exported), schema);
   assert.equal(v3.status, "ready", JSON.stringify(v3.diagnostics));
   assert.equal(v3.document.score.measureOrder.length, 3);
+});
+
+test("fuzzy page match, one-bar overlap, full suffix containment, pending neighbors, dual overlap", () => {
+  const page = (id, time, notes) => ({
+    id,
+    videoTime: time,
+    createdAt: time,
+    status: "merged",
+    imageHash: id.padEnd(64, "0"),
+    omr: makeOmr(notes),
+  });
+
+  const original = page("capA", 84, [
+    [[67, 0, 1], [69, 1, 1], [71, 2, 1]],
+    [[72, 0, 1], [74, 1, 1], [76, 2, 1]],
+    [[65, 0, 1], [67, 1, 1], [69, 2, 1]],
+  ]);
+  const jitter = {
+    ...page("capJ", 90, [
+      [[67, 0, 1], [69, 1, 1], [71, 2, 1]],
+      [[72, 0, 1], [74, 1, 1], [76, 2, 1]],
+      [[66, 0, 1], [67, 1, 1], [69, 2, 1]],
+    ]),
+    status: undefined,
+  };
+  const jitterVerdict = classifyCapture(jitter, [original]);
+  assert.equal(jitterVerdict.status, "duplicate_suspect");
+
+  const oneBar = {
+    id: "cap1",
+    videoTime: 120,
+    createdAt: 2,
+    imageHash: "1".repeat(64),
+    omr: makeOmr([
+      [[65, 0, 1], [67, 1, 1], [69, 2, 1]],
+      [[71, 0, 4]],
+    ]),
+  };
+  const oneBarVerdict = classifyCapture(oneBar, [original]);
+  assert.equal(oneBarVerdict.status, "overlap_pending");
+  assert.equal(oneBarVerdict.overlapInfo.count, 1);
+
+  const five = page("cap5", 40, [
+    [[60, 0, 1], [62, 1, 1], [64, 2, 1]],
+    [[65, 0, 1], [67, 1, 1], [69, 2, 1]],
+    [[71, 0, 1], [72, 1, 1], [74, 2, 1]],
+    [[76, 0, 1], [77, 1, 1], [79, 2, 1]],
+    [[81, 0, 1], [83, 1, 1], [84, 2, 1]],
+  ]);
+  const lastThree = {
+    id: "cap3",
+    videoTime: 80,
+    createdAt: 3,
+    imageHash: "3".repeat(64),
+    omr: makeOmr([
+      [[71, 0, 1], [72, 1, 1], [74, 2, 1]],
+      [[76, 0, 1], [77, 1, 1], [79, 2, 1]],
+      [[81, 0, 1], [83, 1, 1], [84, 2, 1]],
+    ]),
+  };
+  const contain = classifyCapture(lastThree, [five]);
+  assert.equal(contain.status, "overlap_pending");
+  assert.equal(contain.overlapInfo.count, 3);
+
+  const p1 = page("p1", 10, [
+    [[60, 0, 1], [62, 1, 1], [64, 2, 1]],
+    [[65, 0, 1], [67, 1, 1], [69, 2, 1]],
+  ]);
+  const p2 = {
+    id: "p2",
+    videoTime: 20,
+    createdAt: 2,
+    status: "overlap_pending",
+    imageHash: "p2".padEnd(64, "0"),
+    omr: makeOmr([
+      [[65, 0, 1], [67, 1, 1], [69, 2, 1]],
+      [[71, 0, 1], [72, 1, 1], [74, 2, 1]],
+    ]),
+  };
+  const p3 = {
+    id: "p3",
+    videoTime: 30,
+    createdAt: 3,
+    imageHash: "p3".padEnd(64, "0"),
+    omr: makeOmr([
+      [[71, 0, 1], [72, 1, 1], [74, 2, 1]],
+      [[76, 0, 4]],
+    ]),
+  };
+  const pendingNeighbor = classifyCapture(p3, [p1, p2]);
+  assert.equal(pendingNeighbor.status, "overlap_pending");
+  assert.equal(pendingNeighbor.overlapInfo.otherId, "p2");
+
+  const left = page("left", 10, [
+    [[60, 0, 1], [62, 1, 1], [64, 2, 1]],
+    [[65, 0, 1], [67, 1, 1], [69, 2, 1]],
+  ]);
+  const right = page("right", 30, [
+    [[76, 0, 1], [77, 1, 1], [79, 2, 1]],
+    [[81, 0, 1], [83, 1, 1], [84, 2, 1]],
+  ]);
+  const middle = {
+    id: "mid",
+    videoTime: 20,
+    createdAt: 2,
+    imageHash: "m".repeat(64),
+    omr: makeOmr([
+      [[65, 0, 1], [67, 1, 1], [69, 2, 1]],
+      [[71, 0, 4]],
+      [[76, 0, 1], [77, 1, 1], [79, 2, 1]],
+    ]),
+  };
+  const dual = classifyCapture(middle, [left, right]);
+  assert.equal(dual.status, "overlap_pending");
+  assert.equal(dual.overlapInfo.prev.count, 1);
+  assert.equal(dual.overlapInfo.next.count, 1);
+
+  p2.status = "merged";
+  p2.trimStart = 1;
+  const afterResolve = reclassifyUnresolved([p1, p2, { ...p3, status: "overlap_pending", overlapInfo: pendingNeighbor.overlapInfo }]);
+  const p3After = afterResolve.find((c) => c.id === "p3");
+  assert.equal(p3After.status, "overlap_pending");
+});
+
+test("reconcileEditedScore keeps proofread measures and inserts newly merged captures", () => {
+  const cap1 = {
+    id: "c1",
+    videoTime: 60,
+    createdAt: 1,
+    status: "merged",
+    imageHash: "a".repeat(64),
+    omr: makeOmr([[[69, 0, 1]], [[71, 0, 1]]]),
+  };
+  const first = mergeCapturesToScore([cap1], { lessonId: 7 });
+  const edited = {
+    ...first,
+    events: first.events.map((e) => (e.measure === 1 ? { ...e, midi: 70 } : e)),
+    reviewedMeasures: [1],
+    measureNotes: { 1: "注意空弦" },
+  };
+  const cap2 = {
+    id: "c2",
+    videoTime: 180,
+    createdAt: 2,
+    status: "merged",
+    imageHash: "b".repeat(64),
+    omr: makeOmr([[[72, 0, 1]]]),
+  };
+  const merged = mergeCapturesToScore([cap1, cap2], { lessonId: 7 });
+  const startId = first.events[0].noteId;
+  const endId = first.events[first.events.length - 1].noteId;
+  edited.performanceRanges = [{ id: "r0", type: "phrase", start: startId, end: endId, label: "A段" }];
+  edited.nextRangeId = 1;
+  const reconciled = reconcileEditedScore(edited, merged);
+  assert.equal(reconciled.measures, 3);
+  assert.equal(reconciled.events.find((e) => e.measure === 1).midi, 70);
+  assert.equal(reconciled.events.find((e) => e.measure === 3).midi, 72);
+  assert.deepEqual(reconciled.reviewedMeasures, [1]);
+  assert.equal(reconciled.measureNotes[1], "注意空弦");
+  assert.equal(reconciled.captureSources.measureMap[3].captureId, "c2");
+  assert.equal(reconciled.performanceRanges.length, 1);
+  assert.equal(reconciled.performanceRanges[0].start, startId);
+  assert.equal(reconciled.performanceRanges[0].end, endId);
+  assert.equal(reconciled.performanceRanges[0].label, "A段");
+});
+
+test("crop is reused only within the same lesson captures", () => {
+  const lessonCrop = { x: 0.04, y: 0.62, w: 0.92, h: 0.34 };
+  const otherLessonCrop = { x: 0.515, y: 0.01, w: 0.48, h: 0.985 };
+  assert.deepEqual(cropForLesson(lessonCrop, []), normalizeCrop(lessonCrop));
+  assert.deepEqual(
+    cropForLesson(null, [
+      { id: "a", videoTime: 10, crop: lessonCrop },
+      { id: "b", videoTime: 20, crop: lessonCrop },
+    ]),
+    normalizeCrop(lessonCrop),
+  );
+  assert.equal(cropForLesson(null, []), null);
+  assert.notDeepEqual(normalizeCrop(lessonCrop), normalizeCrop(otherLessonCrop));
+});
+
+test("interior containment is pending confirmation, not auto-merged", () => {
+  const full = {
+    id: "full",
+    videoTime: 10,
+    createdAt: 1,
+    status: "merged",
+    imageHash: "f".repeat(64),
+    omr: makeOmr([
+      [[60, 0, 1], [62, 1, 1], [64, 2, 1]],
+      [[65, 0, 1], [67, 1, 1], [69, 2, 1]],
+      [[71, 0, 1], [72, 1, 1], [74, 2, 1]],
+      [[76, 0, 1], [77, 1, 1], [79, 2, 1]],
+      [[81, 0, 1], [83, 1, 1], [84, 2, 1]],
+    ]),
+  };
+  const middle = {
+    id: "mid",
+    videoTime: 20,
+    createdAt: 2,
+    imageHash: "m".repeat(64),
+    omr: makeOmr([
+      [[65, 0, 1], [67, 1, 1], [69, 2, 1]],
+      [[71, 0, 1], [72, 1, 1], [74, 2, 1]],
+      [[76, 0, 1], [77, 1, 1], [79, 2, 1]],
+    ]),
+  };
+  const verdict = classifyCapture(middle, [full]);
+  assert.equal(verdict.status, "overlap_pending");
+  assert.equal(verdict.overlapInfo.kind, "containment");
+  assert.equal(verdict.overlapInfo.direction, "contained");
+  assert.deepEqual(verdict.overlapInfo.otherRange, [2, 4]);
 });

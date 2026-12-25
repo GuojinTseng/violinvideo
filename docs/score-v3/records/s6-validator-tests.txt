@@ -1,0 +1,24 @@
+=== 2026-12-25 S6 validator round ===
+python3 -m unittest test_score_api test_score_v3_server
+Ran 6 tests
+OK
+
+python3 docs/score-v3/check_contract.py
+Ran 8 tests
+OK
+
+node --test test_score_v3_s6.mjs
+tests 6
+pass 6
+fail 0
+
+node --test test_score*.mjs
+tests 184
+pass 184
+fail 0
+
+total: 6+8+184=198
+
+migrated 44-head fixture: 2 rhythm.unknown-gap, score unchanged
+browser UI: not added
+WKWebView: not run

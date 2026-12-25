@@ -1,0 +1,27 @@
+=== 2026-12-25 S5 visual round ===
+python3 -m unittest test_score_api test_score_v3_server
+Ran 6 tests
+OK
+
+python3 docs/score-v3/check_contract.py
+Ran 8 tests
+OK
+
+node --test test_score_v3_s5.mjs
+tests 19
+pass 19
+fail 0
+
+node --test test_score*.mjs
+tests 176
+pass 176
+fail 0
+
+total: 6+8+176=190
+
+browser 18312 /score-v3/layout-test
+44 heads, 14 beams, preview image shown
+click obj-30 at 100/150/200 hit
+narrow 360: scroll conflict, hit obj-30
+headers: clef, 4 sharps, 3/4
+WKWebView: not run

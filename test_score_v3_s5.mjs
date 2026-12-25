@@ -136,7 +136,10 @@ test("S5 support table separates original marks from practice text and keeps pla
     const s=supportOf(kind);assert.equal(s.playback,false);assert.notEqual(s.layout,"none");
   }
   assert.equal(supportOf("practice-text").layout,"optional");
-  assert.equal(supportOf("alternation").layout,"partial");
+  for(const kind of ["alternation","hairpin","octave"]){
+    assert.equal(supportOf(kind).layout,"scene");
+    assert.equal(supportOf(kind).playback,false);
+  }
 });
 function staffIds(doc){return {m:doc.score.measureOrder[0],staff:Object.keys(doc.score.staves)[0],voice:Object.keys(doc.score.voices)[0]};}
 function addNote(doc,staff,voice,measure,offset,den,step,octave,stem="auto"){
@@ -230,12 +233,59 @@ test("S5 cross-staff beams share one coordinate system and keep both event IDs",
   assert.equal(scene.systems[0].staffBands.length,2);
   for(const hid of heads)assert.ok(scene.primitives.some(p=>p.kind==="head"&&p.objectId===hid));
 });
+test("S5 cross-measure beam and slur split into continuations without moving notation",()=>{
+  const doc=createEmptySnapshot("s5-crossbar"),{m,staff,voice}=staffIds(doc);
+  doc.score.measures[m]={label:"1",length:f(4),mode:"regular"};
+  const m2="obj-"+doc.identity.nextId++;
+  doc.score.measures[m2]={label:"2",length:f(4),mode:"regular"};doc.score.measureOrder.push(m2);
+  const a=addNote(doc,staff,voice,m,f(7,2),2,"A",4),b=addNote(doc,staff,voice,m2,f(0),2,"B",4);
+  const beamId="obj-"+doc.identity.nextId++,slurId="obj-"+doc.identity.nextId++;
+  doc.score.relations[beamId]={kind:"beam",members:[a.eid,b.eid],levels:[1],hooks:[],fan:"none",mixed:false};
+  doc.score.relations[slurId]={kind:"slur",start:{kind:"event",id:a.eid},end:{kind:"event",id:b.eid},direction:"up"};
+  const before=structuredClone(doc.score),opened=checked(doc),scene=layoutScore(opened.document,{index:opened.index});
+  const beams=scene.primitives.filter(p=>p.kind==="beam"&&p.objectId===beamId&&p.continuation);
+  const slurs=scene.primitives.filter(p=>p.kind==="slur"&&p.objectId===slurId&&p.continuation);
+  assert.equal(new Set(beams.map(p=>p.measureId)).size,2);
+  assert.equal(new Set(slurs.map(p=>p.measureId)).size,2);
+  assert.deepEqual(opened.document.score,before);
+  assert.match(sceneSVG(scene),/data-continuation="true"/);
+});
+test("S5 zoom and narrow width keep the same head identity",()=>{
+  const base=layoutScore(fixture.document,{index:fixture.index,width:720,zoom:1});
+  const zoomed=layoutScore(fixture.document,{index:fixture.index,width:720,zoom:2});
+  const head=base.primitives.find(p=>p.kind==="head"),scaled=zoomed.primitives.find(p=>p.objectId===head.objectId);
+  assert.equal(zoomed.hit(scaled.box.x+scaled.box.w/2,scaled.box.y+scaled.box.h/2).objectId,head.objectId);
+  assert.ok(Math.abs(scaled.box.x-head.box.x*2)<.01);
+  const narrow=layoutScore(fixture.document,{index:fixture.index,width:320,zoom:1.5});
+  assert.equal(narrow.scroll,true);
+  const again=narrow.primitives.find(p=>p.objectId===head.objectId);
+  assert.equal(narrow.hit(again.box.x+again.box.w/2,again.box.y+again.box.h/2).objectId,head.objectId);
+});
+test("S5 tremolo slashes, alternation and hairpin draw without changing duration",()=>{
+  const doc=createEmptySnapshot("s5-marks"),{m,staff,voice}=staffIds(doc);
+  doc.score.measures[m]={label:"1",length:f(4),mode:"regular"};
+  const a=addNote(doc,staff,voice,m,f(0),2,"A",4),b=addNote(doc,staff,voice,m,f(1,2),2,"B",4);
+  const mark="obj-"+doc.identity.nextId++,alt="obj-"+doc.identity.nextId++,pin="obj-"+doc.identity.nextId++;
+  doc.score.marks[mark]={anchor:{kind:"event",id:a.eid},scope:{kind:"voice",id:voice},value:{kind:"tremolo",strokes:3}};
+  doc.score.relations[alt]={kind:"alternation",start:{kind:"event",id:a.eid},end:{kind:"event",id:b.eid},direction:"auto"};
+  doc.score.relations[pin]={kind:"hairpin",start:{kind:"event",id:a.eid},end:{kind:"event",id:b.eid},direction:"up",symbol:"crescendo"};
+  const before=structuredClone(doc.score.events),opened=checked(doc),scene=layoutScore(opened.document,{index:opened.index});
+  assert.equal(scene.primitives.filter(p=>p.kind==="tremolo"&&p.objectId===mark).length,3);
+  assert.equal(scene.primitives.filter(p=>p.kind==="alternation"&&p.objectId===alt).length,1);
+  assert.equal(scene.primitives.filter(p=>p.kind==="hairpin"&&p.objectId===pin).length,1);
+  assert.deepEqual(opened.document.score.events,before);
+});
 test("S5 migrated page layout hits every projected head and reports unsupported leftovers",async()=>{
   const scene=layoutScore(fixture.document,{index:fixture.index,width:720});
   const heads=scene.primitives.filter(p=>p.kind==="head");
   assert.equal(heads.length,Object.keys(fixture.document.score.heads).length);
   for(const h of heads)assert.equal(scene.hit(h.box.x+h.box.w/2,h.box.y+h.box.h/2).objectId,h.objectId);
   assert.ok(scene.primitives.some(p=>p.kind==="beam"));
-  assert.doesNotMatch(sceneSVG(scene),/NaN|Infinity/);
+  assert.ok(scene.primitives.some(p=>p.kind==="header"&&p.header==="clef"&&p.text==="𝄞"));
+  assert.ok(scene.primitives.some(p=>p.kind==="header"&&p.header==="key"&&p.glyphs?.length===4));
+  assert.ok(scene.primitives.some(p=>p.kind==="header"&&p.header==="meter"&&p.beats===3&&p.unit===4));
+  const svg=sceneSVG(scene);assert.doesNotMatch(svg,/NaN|Infinity|>clef<|>key<|>meter</);
+  const first=heads.slice().sort((a,b)=>a.box.x-b.box.x)[0],clef=scene.primitives.find(p=>p.kind==="header"&&p.header==="clef");
+  assert.ok(first.box.x>clef.x+28);
 });
 

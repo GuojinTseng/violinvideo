@@ -1,6 +1,6 @@
 #!/bin/zsh
 # 由仓库源码和 videos/ 重建 data/ 下被 .gitignore 排除的派生数据。
-# 不会改动个人学习记录（study.json、universe-edits.json、course-scores/）。
+# 不会改动个人学习记录（study.json、universe-edits.json、course-scores/、score-book/）。
 set -eu
 cd "${0:A:h}"
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"

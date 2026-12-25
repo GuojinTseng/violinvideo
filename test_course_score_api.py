@@ -83,6 +83,7 @@ class CourseScoreAPITest(unittest.TestCase):
             "staves": 1,
             "headers": [],
             "preview": "data:image/png;base64,AAAA",
+            "kern": "**kern\n4c\n*-",
         }
         with patch.object(course_score_api.score_api, "recognize", return_value=fake_omr):
             status, _, body = self.request(
@@ -94,16 +95,25 @@ class CourseScoreAPITest(unittest.TestCase):
         omr = json.loads(body)
         self.assertEqual(omr["measures"], 1)
         self.assertNotIn("preview", omr)
+        self.assertNotIn("kern", omr)
 
-        payload = {"captures": [{"id": "c1", "videoTime": 84.5, "status": "merged"}], "mergedScore": {"measures": 1}}
+        payload = {"revision": 0, "captures": [{"id": "c1", "videoTime": 84.5, "status": "merged"}], "mergedScore": {"measures": 1}}
         status, _, body = self.request("POST", "/course-score/2/state", json.dumps(payload).encode())
         self.assertEqual(status, 200)
-        self.assertTrue(json.loads(body)["ok"])
+        saved = json.loads(body)
+        self.assertTrue(saved["ok"])
+        self.assertEqual(saved["revision"], 1)
+
+        status, _, body = self.request("POST", "/course-score/2/state", json.dumps(payload).encode())
+        conflict = json.loads(body)
+        self.assertTrue(conflict.get("conflict"))
+        self.assertEqual(conflict["revision"], 1)
 
         status, _, body = self.request("GET", "/course-score/2")
         loaded = json.loads(body)
         self.assertEqual(loaded["captures"][0]["id"], "c1")
         self.assertEqual(loaded["mergedScore"]["measures"], 1)
+        self.assertEqual(loaded["revision"], 1)
 
     def test_static_capture_modules_served(self):
         for path in ["/score-capture-core.js", "/score-capture.js"]:

@@ -1,0 +1,25 @@
+=== 2026-12-25 S6 locate round ===
+python3 -m unittest test_score_api test_score_v3_server
+Ran 6 tests
+OK
+
+python3 docs/score-v3/check_contract.py
+Ran 8 tests
+OK
+
+node --test test_score_v3_s6.mjs
+tests 7
+pass 7
+fail 0
+
+node --test test_score*.mjs
+tests 185
+pass 185
+fail 0
+
+total: 6+8+185=199
+
+migrated 44-head fixture: 2 rhythm.unknown-gap, 1 recognition.original-file-missing, score unchanged, 1 confirmation kept
+browser: http://127.0.0.1:18312/score-v3/validation-test
+  44 heads, locate gap -> measure 3, selection ring, next finding
+WKWebView: not run

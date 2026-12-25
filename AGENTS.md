@@ -15,7 +15,7 @@
 - 远程：<https://github.com/GuojinTseng/violinvideo>，分支 `main`。
 - **入库**：源码、测试、文档、`static/`、`knowledge/`、`docs/`、`omr/` 除上游外的文件、以及 `data/bailian/qwen3-asr-flash-filetrans/`（310 课字幕 JSON，约 3 MB，重新生成需付费阿里云百炼 API，因此特意入库）。
 - **忽略且不提交**：`videos/`（约 11 GB，由用户自行准备）、`engine/` 下的二进制与模型（仅保留 `whisper.LICENSE` 与 `setup-engine.sh`）、`data/` 其余内容、`macos/build/`、根目录 `*.app`、`omr/upstream/`、`omr/.venv/`、`omr/.cache/`、`omr/results/`、缓存与 `.DS_Store`。
-- **个人数据，不可从仓库恢复，只能靠备份**：`data/study.json`、`data/universe-edits.json`、`data/course-scores/`。
+- **个人数据，不可从仓库恢复，只能靠备份**：`data/study.json`、`data/universe-edits.json`、`data/course-scores/`、`data/score-book/`。
 - `data/video-health*.json` 与 `data/视频健康检查.md` 是一次性诊断报告，不在运行或构建流程中。
 
 ## 恢复脚本（别人 pull 后）

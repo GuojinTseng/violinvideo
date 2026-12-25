@@ -13,6 +13,7 @@ import {normalizeMeasureCommand,isMeasureCommand,planMeasureChange} from "./meas
 import {planStructureChange} from "./structure.js";
 import {planEventConversion,planEventInsertion} from "./events.js";
 import {normalizedDuration,normalizedOffset,normalizeRhythmCommand,planRhythmChange} from "./rhythm.js";
+import {normalizeReviewCommand,isReviewCommand,planReviewChange} from "./review.js";
 const clone=x=>structuredClone(x);
 const own=(o,k)=>Object.hasOwn(o,k);
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -107,7 +108,7 @@ function normalizeRequest(raw,history=false){
     const duration=normalizedDuration(c.duration);
     if(duration)return {...base,command:{kind:c.kind,firstId:c.firstId,secondId:c.secondId,duration}};
   }
-  const command=normalizeMeasureCommand(c)??normalizeHeaderCommand(c)??normalizeVoiceCommand(c)??normalizeNotationCommand(c)??normalizeRhythmCommand(c);
+  const command=normalizeMeasureCommand(c)??normalizeHeaderCommand(c)??normalizeVoiceCommand(c)??normalizeNotationCommand(c)??normalizeRhythmCommand(c)??normalizeReviewCommand(c);
   return command?{...base,command}:null;
 }
 // Only the explicit domain commands above may generate these typed changes.
@@ -134,6 +135,10 @@ function applyChanges(doc,changes,{nextId=doc.identity.nextId,history=false}={})
     if(c.kind==="measureOrder"){
       if(c.id!=="measureOrder"||!Array.isArray(c.before)||!Array.isArray(c.after)||!same(next.score.measureOrder,c.before))return null;
       next.score.measureOrder=clone(c.after);continue;
+    }
+    if(c.kind==="confirmations"){
+      if(c.id!=="confirmations"||!Array.isArray(c.before)||!Array.isArray(c.after)||!same(next.review.confirmations,c.before))return null;
+      next.review.confirmations=clone(c.after);continue;
     }
     const table=tableFor(next,c.kind);
     if(!table||!same(own(table,c.id)?table[c.id]:null,c.before))return null;
@@ -296,7 +301,7 @@ export async function openEditSession(repository,schema,docId){
       const proposed=kind==="batch"?makeBatchEdit(base,request.command,schema):kind==="changePitch"?makePitchEdit(base,request.command,schema):
         finishChange(base,kind==="addHead"||kind==="deleteHead"?planHeadChange(base,request.command,midi):kind==="deleteEvent"?planEventDeletion(base,request.command.eventId):
           kind==="convertToRest"||kind==="convertToNote"?planEventConversion(base,request.command):
-          isMeasureCommand(request.command)?planMeasureChange(base,request.command):isHeaderCommand(request.command)?planHeaderChange(base,request.command):isVoiceCommand(request.command)?planVoiceChange(base,request.command):isNotationCommand(request.command)?planNotationChange(base,request.command):kind==="addEvent"?planEventInsertion(base,request.command):["copyEvents","splitEvent","mergeEvents"].includes(kind)?planStructureChange(base,request.command):["linkRelation","unlinkRelation","repairRelation"].includes(kind)?planRelationChange(base,request.command):planRhythmChange(base,request.command),schema);
+          isMeasureCommand(request.command)?planMeasureChange(base,request.command):isHeaderCommand(request.command)?planHeaderChange(base,request.command):isVoiceCommand(request.command)?planVoiceChange(base,request.command):isNotationCommand(request.command)?planNotationChange(base,request.command):isReviewCommand(request.command)?planReviewChange(base,request.command):kind==="addEvent"?planEventInsertion(base,request.command):["copyEvents","splitEvent","mergeEvents"].includes(kind)?planStructureChange(base,request.command):["linkRelation","unlinkRelation","repairRelation"].includes(kind)?planRelationChange(base,request.command):planRhythmChange(base,request.command),schema);
       if(proposed.status!=="prepared")return proposed;
       const view=freeze({...proposed,commandId:id,base:stamp(base)});
       pending={request,view,attempted:false,operation:"edit",journal:freeze({version:1,operation:"edit",request,record:recordOf(view),selection:selectionOf(view.changes)})};

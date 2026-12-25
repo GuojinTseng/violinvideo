@@ -13,7 +13,7 @@ _LOCK = threading.Lock()
 _HASH_RE = re.compile(r"^[0-9a-f]{64}$")
 _PNG_SIG = b"\x89PNG\r\n\x1a\n"
 _JPEG_SIG = b"\xff\xd8\xff"
-MAX_META_BYTES = 16 * 1024 * 1024
+MAX_META_BYTES = 32 * 1024 * 1024
 
 
 def _root() -> Path:
@@ -38,7 +38,29 @@ def _default_meta(lesson_id: int) -> dict:
         "mergedScore": None,
         "editedScore": None,
         "editedAt": None,
+        "revision": 0,
     }
+
+
+def list_saved_lesson_ids() -> list[int]:
+    root = _root()
+    if not root.is_dir():
+        return []
+    ids = []
+    try:
+        entries = list(root.iterdir())
+    except OSError:
+        return []
+    for folder in entries:
+        if not folder.is_dir() or not folder.name.isdigit():
+            continue
+        lesson_id = int(folder.name)
+        if lesson_id < 1 or lesson_id > 99999:
+            continue
+        if (folder / "meta.json").is_file():
+            ids.append(lesson_id)
+    ids.sort()
+    return ids
 
 
 def get_lesson(lesson_id: int) -> dict:
@@ -58,6 +80,8 @@ def get_lesson(lesson_id: int) -> dict:
         out["lesson"] = lesson_id
         if not isinstance(out.get("captures"), list):
             out["captures"] = []
+        if not isinstance(out.get("revision"), int) or out["revision"] < 0:
+            out["revision"] = 0
         return out
 
 
@@ -102,8 +126,29 @@ def recognize_image(lesson_id: int, image_hash: str) -> dict:
     result = score_api.recognize(raw, 1)
     if isinstance(result, dict) and not result.get("error"):
         # The exact PNG is already persisted and served via /course-score/<id>/image/<hash>.png.
-        result = {k: v for k, v in result.items() if k != "preview"}
+        result = {k: v for k, v in result.items() if k not in ("preview", "kern", "originalKern")}
     return result
+
+
+def _read_meta_unlocked(lesson_id: int) -> dict:
+    folder = _lesson_dir(lesson_id)
+    meta_path = folder / "meta.json"
+    if not meta_path.is_file():
+        return _default_meta(lesson_id)
+    try:
+        data = json.loads(meta_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return _default_meta(lesson_id)
+    if not isinstance(data, dict):
+        return _default_meta(lesson_id)
+    out = _default_meta(lesson_id)
+    out.update(data)
+    out["lesson"] = lesson_id
+    if not isinstance(out.get("captures"), list):
+        out["captures"] = []
+    if not isinstance(out.get("revision"), int) or out["revision"] < 0:
+        out["revision"] = 0
+    return out
 
 
 def save_lesson(lesson_id: int, payload: dict) -> dict:
@@ -114,21 +159,36 @@ def save_lesson(lesson_id: int, payload: dict) -> dict:
     if not isinstance(captures, list) or len(captures) > 500:
         raise ValueError("采集记录数量或格式无效")
     now = int(time.time() * 1000)
-    data = {
-        "lesson": lesson_id,
-        "updatedAt": now,
-        "captures": captures,
-        "mergedScore": payload.get("mergedScore"),
-        "editedScore": payload.get("editedScore"),
-        "editedAt": payload.get("editedAt"),
-    }
-    encoded = json.dumps(data, ensure_ascii=False).encode("utf-8")
-    if len(encoded) > MAX_META_BYTES:
-        raise ValueError("课程乐谱数据过大")
     with _LOCK:
+        current = _read_meta_unlocked(lesson_id)
+        current_rev = int(current.get("revision") or 0)
+        expected = payload.get("revision")
+        if expected is not None:
+            try:
+                expected = int(expected)
+            except (TypeError, ValueError):
+                raise ValueError("版本号无效")
+            if expected != current_rev:
+                return {
+                    "error": "课程乐谱已被更新，请刷新后重试",
+                    "conflict": True,
+                    "revision": current_rev,
+                }
+        data = {
+            "lesson": lesson_id,
+            "updatedAt": now,
+            "revision": current_rev + 1,
+            "captures": captures,
+            "mergedScore": payload.get("mergedScore"),
+            "editedScore": payload.get("editedScore"),
+            "editedAt": payload.get("editedAt"),
+        }
+        encoded = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        if len(encoded) > MAX_META_BYTES:
+            raise ValueError("课程乐谱数据过大")
         folder.mkdir(parents=True, exist_ok=True)
         meta_path = folder / "meta.json"
         tmp = meta_path.with_suffix(".tmp")
         tmp.write_bytes(encoded)
         tmp.replace(meta_path)
-    return {"ok": True, "updatedAt": now}
+    return {"ok": True, "updatedAt": now, "revision": current_rev + 1}

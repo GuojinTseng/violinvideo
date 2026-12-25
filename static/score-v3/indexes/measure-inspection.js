@@ -11,6 +11,7 @@ export function inspectMeasure(base,measureId){
       return {id,kind:e.kind,staff:e.staff,position:pos.offset,duration,grace:e.position.kind==="grace",wholeMeasure:e.duration.kind==="measure"};
     });
     const normal=events.filter(e=>!e.grace),gaps=[],overlaps=[],unresolved=normal.some(e=>e.position===null||e.duration===null);
+    let overfull=false;
     if(!unresolved){
       let cursor=ZERO;
       for(const e of normal){
@@ -19,8 +20,9 @@ export function inspectMeasure(base,measureId){
         cursor=max(cursor,add(e.position,e.duration));
       }
       if(measure.length!==null&&compare(cursor,measure.length)<0)gaps.push({kind:"unknownGap",from:cursor,to:measure.length});
+      if(measure.length!==null&&compare(cursor,measure.length)>0)overfull=true;
     }
-    return {voiceId,label:voice.label,events,gaps,overlaps,timingUnknown:unresolved||measure.length===null};
+    return {voiceId,label:voice.label,events,gaps,overlaps,overfull,timingUnknown:unresolved||measure.length===null};
   });
   const multiRestGroups=index.relationsFor(measureId).map(id=>({id,r:s.relations[id]})).filter(({r})=>r.kind==="multiRest").map(({id,r})=>{
     const ords=r.measures.map(index.measureOrdinal),contiguous=ords.every((n,i)=>n!==null&&n===ords[0]+i);

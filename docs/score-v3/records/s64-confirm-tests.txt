@@ -1,0 +1,28 @@
+=== 2026-12-25 S6.4 confirm and export round ===
+python3 -m unittest test_score_api test_score_v3_server
+Ran 6 tests
+OK
+
+python3 docs/score-v3/check_contract.py
+Ran 8 tests
+OK
+
+node --test test_score_v3_s64.mjs
+tests 2
+pass 2
+fail 0
+
+node --test test_score*.mjs
+tests 193
+pass 193
+fail 0
+
+total: 6+8+193=207
+
+browser: http://127.0.0.1:18312/score-v3/proof-test
+  measure 1 starts with migrated rhythm confirmation
+  notation confirm blocked until review findings accepted
+  accept original: 待核对 3 -> 0
+  measure 2 rhythm confirm, pitch edit invalidates only measure 2
+  draft export allowed; complete export reports remaining unconfirmed measures
+WKWebView: not run

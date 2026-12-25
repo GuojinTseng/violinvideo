@@ -1,0 +1,29 @@
+=== 2026-12-25 S6.3 blank insert round ===
+python3 -m unittest test_score_api test_score_v3_server
+Ran 6 tests
+OK
+
+python3 docs/score-v3/check_contract.py
+Ran 8 tests
+OK
+
+node --test test_score_v3_s63.mjs
+tests 2
+pass 2
+fail 0
+
+node --test test_score*.mjs
+tests 191
+pass 191
+fail 0
+
+total: 6+8+191=205
+
+browser: http://127.0.0.1:18312/score-v3/proof-test
+  review count: 待核对 3
+  help: !
+  blank click measure 3 offset 1/2: caret + 请先选择声部
+  choose 声部 1, preview quarter rest, cancel, still 44 heads
+  ArrowRight/Left nudges 1/2 -> 1/1 -> 1/2
+  overlap candidates: G♯5 · 声部 1aa / E5 · 声部 1ba
+WKWebView: not run

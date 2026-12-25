@@ -1,0 +1,27 @@
+=== 2026-12-25 S6.2 proof panel round ===
+python3 -m unittest test_score_api test_score_v3_server
+Ran 6 tests
+OK
+
+python3 docs/score-v3/check_contract.py
+Ran 8 tests
+OK
+
+node --test test_score_v3_s62.mjs
+tests 2
+pass 2
+fail 0
+
+node --test test_score*.mjs
+tests 188
+pass 188
+fail 0
+
+total: 6+8+188=202
+
+browser: http://127.0.0.1:18312/score-v3/proof-test
+  44 heads, 6 barlines
+  head/key/barline/slur panels
+  preview then cancel; apply pitch in isolated test DB
+  rest: offline only, fixture has no rests
+WKWebView: not run
