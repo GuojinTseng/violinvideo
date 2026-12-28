@@ -18,6 +18,11 @@ const KEYS=[
   {id:"bb",label:"B♭ / g（2♭）",alterations:[{step:"B",alter:-1},{step:"E",alter:-1}]}
 ];
 export const PITCH_STEPS=STEPS,DURATION_CHOICES=DURATIONS,KEY_CHOICES=KEYS;
+// The score stores quarter-note units. Keep these choices local to duration edits.
+export const EDIT_DURATION_CHOICES=[
+  ["全音符","4","1",0],["二分音符","2","1",0],["附点四分音符","1","1",1],
+  ["四分音符","1","1",0],["八分音符","1","2",0],["十六分音符","1","4",0]
+].map(([label,num,den,dots])=>({label,duration:{kind:"written",base:{num,den},dots}}));
 export function pitchName(head){
   if(!head)return "";
   const acc=head.alter>0?"♯".repeat(head.alter):head.alter<0?"♭".repeat(-head.alter):"";
@@ -54,8 +59,8 @@ export function panelFor(doc,index,hit,context={}){
     const head=s.heads[id],event=s.events[head.event],siblings=index.headsFor(head.event);
     const measure=index.positionOf(head.event)?.measure,label=s.measures[measure]?.label;
     return {kind:"head",objectId:id,title:"符头 "+pitchName(head),summary:`第 ${label??"?"} 小节`+(siblings.length>1?" · 整组时值，改时值会影响同组全部符头":""),
-      common:[action("changePitch","改音高","common","pitch"),action("addHead","添加同时音","common","pitch"),action("deleteHead","删除此音","common")],
-      more:[action("changeDuration","改时值","more","duration"),action("convertToRest","转为休止","more"),action("setStemUp","符干向上","more"),action("setStemDown","符干向下","more")],
+      common:[action("changePitch","改音高","common","pitch"),action("changeDuration","改时值","common","duration"),action("addHead","添加同时音","common","pitch"),action("deleteHead","删除此音","common")],
+      more:[action("convertToRest","转为休止","more"),action("setStemUp","符干向上","more"),action("setStemDown","符干向下","more")],
       candidates,measureId:measure,eventId:head.event,staffId:head.staff??event.staff,voiceId:event.voice};
   }
   if(hit.kind==="rest"&&s.events[id]?.kind==="rest"){
@@ -83,7 +88,7 @@ export function panelFor(doc,index,hit,context={}){
   if(hit.kind==="barline"&&s.measures[id]){
     const label=s.measures[id].label,next=s.measureOrder[s.measureOrder.indexOf(id)+1];
     return {kind:"barline",objectId:id,title:"小节线",summary:`第 ${label} 小节右侧。`,
-      common:[action("insertMeasure","在此后插入小节","common"),action("splitMeasure","拆分本小节","common"),...(next?[action("mergeMeasures","与下一小节合并","common")]:[])],
+      common:[action("insertMeasure","在此后插入小节","common"),action("splitMeasure","拆分本小节","common","cut"),...(next?[action("mergeMeasures","与下一小节合并","common")]:[])],
       more:[action("deleteMeasure","删除本小节","more")],candidates,measureId:id,nextMeasureId:next??null};
   }
   return {kind:hit.kind??"unknown",objectId:id,title:"已选中",summary:"此对象暂无常用校对动作。",common:[],more:[],candidates};
@@ -99,7 +104,8 @@ export function commandFor(panel,actionId,values={}){
   if(actionId==="changePitch")return {kind:"changePitch",headId:panel.objectId,pitch:values.pitch};
   if(actionId==="addHead")return {kind:"addHead",eventId:panel.eventId,pitch:values.pitch};
   if(actionId==="deleteHead")return {kind:"deleteHead",headId:panel.objectId};
-  if(actionId==="changeDuration")return {kind:"changeDuration",eventId:panel.eventId,duration:values.duration};
+  if(actionId==="changeDuration"&&values.duration)return {kind:"changeDuration",eventId:panel.eventId,
+    duration:values.duration,shiftFollowing:values.shiftFollowing===true,dependencyPolicy:"preserve"};
   if(actionId==="convertToRest")return {kind:"convertToRest",eventId:panel.eventId};
   if(actionId==="convertToNote")return {kind:"convertToNote",eventId:panel.eventId,pitches:[values.pitch]};
   if(actionId==="deleteEvent")return {kind:"deleteEvent",eventId:panel.eventId};
@@ -109,7 +115,7 @@ export function commandFor(panel,actionId,values={}){
   if(actionId==="setKey"||actionId==="setKeyRange")return {kind:"setHeader",measureId:panel.measureId,staffId:panel.staffId,value:{kind:"key",alterations:values.alterations??[]},range:values.range??"untilNext"};
   if(actionId==="removeHeader")return {kind:"removeHeader",markId:panel.objectId};
   if(actionId==="insertMeasure")return {kind:"insertMeasure",afterId:panel.measureId,label:String(Number(panel.summary.match(/第 (\d+)/)?.[1]??0)+1),length:null,mode:"unknown"};
-  if(actionId==="splitMeasure")return {kind:"splitMeasure",measureId:panel.measureId,cut:values.cut??{num:"1",den:"2"},rightLabel:values.rightLabel??"",leftMode:"regular",rightMode:"regular"};
+  if(actionId==="splitMeasure")return values.cut?{kind:"splitMeasure",measureId:panel.measureId,cut:values.cut,rightLabel:values.rightLabel??"",leftMode:"regular",rightMode:"regular"}:null;
   if(actionId==="mergeMeasures")return {kind:"mergeMeasures",firstId:panel.measureId,secondId:panel.nextMeasureId,mode:"regular"};
   if(actionId==="deleteMeasure")return {kind:"deleteMeasure",measureId:panel.measureId};
   return null;

@@ -1,0 +1,58 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {randomUUID} from "node:crypto";
+import {createNoviceSample} from "./static/score-v3/novice-sample.js";
+import {openSnapshot} from "./static/score-v3/domain/document.js";
+import {panelFor,commandFor} from "./static/score-v3/ui/actions.js";
+import {createRepository} from "./static/score-v3/storage/repository.js";
+import {openEditSession} from "./static/score-v3/commands/session.js";
+import {memoryDatabase} from "./test_helpers/score_v3_memory_db.mjs";
+
+const schema=JSON.parse(readFileSync("docs/score-v3/document.schema.json"));
+const f=(num,den=1)=>({num:String(num),den:String(den)});
+
+test("S6.5 synthetic exercise completes five panel actions and reopens the saved split",async()=>{
+  const doc=createNoviceSample("s65-exercise"),score=doc.score;
+  const measure=score.measureOrder[0],staff=Object.keys(score.staves)[0],voices=Object.keys(score.voices);
+  const firstHead=Object.keys(score.heads)[0],keyId=Object.keys(score.marks).find(id=>score.marks[id].value.kind==="key");
+  const repo=createRepository(memoryDatabase().connect(),schema);
+  assert.equal((await repo.stageSnapshot(doc,new Map(),{commandId:"seed"})).status,"staged");
+  assert.equal((await repo.publishStage(doc.id,"seed")).status,"committed");
+  let session=await openEditSession(repo,schema,doc.id);
+  const current=async()=>openSnapshot((await repo.openLatest(doc.id)).document,schema);
+  const apply=async command=>{
+    const head=await repo.openLatest(doc.id),prepared=await session.prepare({commandId:randomUUID(),expectedRevision:head.revision,expectedDigest:head.digest,command});
+    assert.equal(prepared.status,"prepared",prepared.message);
+    assert.equal((await session.commit(prepared.commandId)).status,"committed");
+    return prepared;
+  };
+  let opened=await current();
+  let panel=panelFor(opened.document,opened.index,{status:"hit",objectId:firstHead,kind:"head",candidates:[]});
+  const added=await apply(commandFor(panel,"addHead",{pitch:{step:"C",octave:5,alter:0}}));
+  const newHead=added.changes.find(c=>c.kind==="head"&&c.before===null)?.id;
+  assert.ok(newHead);
+  opened=await current();
+  panel=panelFor(opened.document,opened.index,{status:"hit",objectId:newHead,kind:"head",candidates:[]});
+  await apply(commandFor(panel,"deleteHead"));
+  assert.equal((await current()).document.score.heads[newHead],undefined);
+  opened=await current();
+  panel=panelFor(opened.document,opened.index,{status:"blank",measureId:measure,staffId:staff,offset:f(1,4)},{voiceId:voices[1]});
+  await apply(commandFor(panel,"addRest",{duration:{kind:"written",base:f(1,8),dots:0}}));
+  opened=await current();
+  const restId=Object.keys(opened.document.score.events).find(id=>opened.document.score.events[id].kind==="rest");
+  assert.equal(opened.document.score.events[restId].voice,voices[1]);
+  panel=panelFor(opened.document,opened.index,{status:"hit",objectId:keyId,kind:"mark",candidates:[]});
+  await apply(commandFor(panel,"setKey",{alterations:[{step:"F",alter:1},{step:"C",alter:1}],range:"untilNext"}));
+  opened=await current();
+  panel=panelFor(opened.document,opened.index,{status:"hit",objectId:measure,kind:"barline",candidates:[]});
+  await apply(commandFor(panel,"splitMeasure",{cut:f(1,2),rightLabel:"2"}));
+  session=await openEditSession(repo,schema,doc.id);
+  const saved=await repo.openLatest(doc.id);
+  assert.equal(saved.status,"ready");
+  assert.equal(saved.document.score.measureOrder.length,2);
+  assert.ok(saved.document.score.heads[firstHead]);
+  assert.ok(saved.document.score.events[restId]);
+  assert.ok(Object.values(saved.document.score.marks).some(mark=>mark.value.kind==="key"&&mark.value.alterations.length===2));
+  await repo.close();
+});

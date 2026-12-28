@@ -7,12 +7,25 @@
 </head>
 <body>
 <main class="comparison proof">
-<header><a href="/score-v3">返回只读预览</a><h1>V3 校对面板</h1><p>固定测试副本 · 试用编辑只写入隔离测试库，不碰旧草稿，不自动确认。</p></header>
+<header><a href="/score-v3">返回只读预览</a><h1>V3 校对面板</h1><p>固定或合成测试副本 · 试用编辑只写入隔离测试库，不碰旧草稿，不自动确认。</p></header>
 <section class="actions">
 <button id="run">加载固定样本</button>
+<button id="run-novice" type="button">加载操作练习样本</button>
+<label>打开课程乐谱 JSON 副本 <input id="course-copy-file" type="file" accept=".json,application/json"></label>
+<button id="reopen" type="button" disabled>重开当前测试稿</button>
+<button id="fail-next-save" type="button" disabled>模拟下次保存失败</button>
 <button id="prev-measure" type="button" disabled>上一小节</button>
 <button id="next-measure" type="button" disabled>下一小节</button>
+<form id="measure-jump" class="measure-jump" novalidate>
+<label>小节序号 <input id="measure-number" type="number" min="1" step="1" inputmode="numeric" disabled></label>
+<button id="jump-measure" type="submit" disabled>跳转</button>
+</form>
 <span id="measure-label"></span>
+<button id="undo" type="button" disabled>撤销</button>
+<button id="redo" type="button" disabled>重做</button>
+<button id="zoom-out" type="button" disabled aria-label="缩小校对谱">−</button>
+<span id="zoom-label">100%</span>
+<button id="zoom-in" type="button" disabled aria-label="放大校对谱">＋</button>
 <button id="help" type="button" class="help" aria-label="帮助：点选对象或空白" title="点选符头、休止、连线、调号、小节线或空白。左右方向键可微调插入位置。">!</button>
 <button id="review" type="button" disabled aria-label="待核对 0 项">待核对 0</button>
 <button id="export-draft" type="button" disabled>导出草稿</button>
@@ -22,7 +35,17 @@
 <p id="status" role="status" aria-live="polite">尚未运行。</p>
 <section id="content" hidden>
 <div class="proof-grid">
-<section><h2>原图</h2><p id="original-note">没有可用预览图时只显示校对谱。</p><img id="original" alt="固定样本预览图" hidden></section>
+<section><h2>原图</h2>
+<div id="original-preview"><p id="original-note">没有可用预览图时只显示校对谱。</p><img id="original" alt="固定样本预览图" hidden></div>
+<div id="course-source" hidden>
+<p id="course-source-info" role="status"></p>
+<a id="course-image-link" target="_blank" rel="noopener" hidden></a>
+<p id="course-image-status" role="status"></p>
+<button id="course-video-jump" type="button" hidden>跳回视频</button>
+<p id="course-video-status" role="status"></p>
+<video id="course-video" controls preload="metadata" aria-label="课程来源视频" hidden></video>
+</div>
+</section>
 <section>
 <h2>校对谱</h2>
 <div id="score" class="staff-view" tabindex="0" aria-label="校对谱，可用方向键微调插入位置"></div>

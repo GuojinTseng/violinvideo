@@ -16,6 +16,7 @@ import {
 } from "./static/score-capture-core.js";
 import { ScoreEditor } from "./static/score-editor.js";
 import { migrateLegacy } from "./static/score-v3/adapters/legacy-migration.js";
+import { readCourseSources } from "./static/score-v3/ui/course-source.js";
 
 function makeOmr(measureNotes, headers = null) {
   const events = [];
@@ -65,7 +66,7 @@ test("crop normalization, object-fit contain rect, and pixel conversion", () => 
   assert.deepEqual(px, { sx: 192, sy: 540, sw: 1536, sh: 270 });
 });
 
-test("out-of-order captures sort by videoTime and preserve internal measure order", () => {
+test("out-of-order course captures retain screenshot and video sources in a V3 copy", async () => {
   const c1 = { id: "c1", videoTime: 342, createdAt: 1, status: "merged", imageHash: "a".repeat(64), omr: makeOmr([[[72, 0, 1]]]) };
   const c2 = { id: "c2", videoTime: 84, createdAt: 2, status: "merged", imageHash: "b".repeat(64), omr: makeOmr([[[69, 0, 1]], [[71, 0, 1]]]) };
   const c3 = { id: "c3", videoTime: 196, createdAt: 3, status: "merged", imageHash: "c".repeat(64), omr: makeOmr([[[74, 0, 1]]]) };
@@ -86,6 +87,18 @@ test("out-of-order captures sort by videoTime and preserve internal measure orde
   assert.equal(merged.captureSources.measureMap[2].videoTime, 84);
   assert.equal(merged.captureSources.measureMap[3].videoTime, 196);
   assert.equal(merged.captureSources.measureMap[4].videoTime, 342);
+  const schema = JSON.parse(fs.readFileSync("./docs/score-v3/document.schema.json", "utf8"));
+  merged.captureSources.measureMap[4].imageUrl = "https://example.invalid/untrusted.png";
+  const copy = await migrateLegacy(JSON.stringify(merged), schema);
+  assert.equal(copy.status, "ready");
+  const {lessonId, byMeasure} = readCourseSources(copy.document, copy.assets);
+  assert.equal(lessonId, 19);
+  const order = copy.document.score.measureOrder;
+  assert.deepEqual(order.map(id=>byMeasure.get(id).time), [84,84,196,342]);
+  assert.deepEqual(byMeasure.get(order[3]), {
+    originalMeasure:1,time:342,image:"/course-score/19/image/"+"a".repeat(64)+".png",video:"/video/19"
+  });
+  assert.equal(byMeasure.get("new-measure"),undefined);
 });
 
 test("three-tier deduplication: exact hash skip, identical score suspect, partial measure overlap", () => {

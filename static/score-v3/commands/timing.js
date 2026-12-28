@@ -32,7 +32,8 @@ export function checkTimingTrial(base,trial,changedIds,{deletedIds=[]}={}){
       const a=overlap(p.offset,d,q.offset,od),bp=before.positionOf(id),bq=before.positionOf(other);
       const prior=own(old.events,id)&&own(old.events,other)&&bp?.measure===bq?.measure&&bp?.offset&&bq?.offset&&before.durationOf(id)&&before.durationOf(other)?
         overlap(bp.offset,before.durationOf(id),bq.offset,before.durationOf(other)):ZERO;
-      if(compare(a,prior)>0)return blocked("Proposed edit introduces or increases same-voice overlap",{eventIds:[id,other]});
+      if(compare(a,prior)>0)return blocked("Proposed edit introduces or increases same-voice overlap",
+        {code:"same-voice-overlap",eventIds:[id,other]});
     }
   }
   return {status:"valid",warnings};

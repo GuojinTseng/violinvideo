@@ -869,10 +869,10 @@ export function openScore(mode="correction",courseContext=null){
       if(!closed)$(".score-storage").textContent="已保存到乐谱册";
     }).catch(()=>{if(!closed)$(".score-storage").textContent="乐谱册保存失败，草稿仍在本机";});
   }
-  function load(data,m=1,skipPersist=false){
+  function load(data,m=1,{replace=false}={}){
     const next=new ScoreEditor(data);stopPlayback();editor=next;slurStart=slurEnd=beamStart=beamEnd=rangeStart=rangeEnd=rangeEdit=null;shownSession=null;measure=Math.max(1,Math.min(m,editor.measures));selected=null;
-    if(!hasBound&&!skipPersist){bookId=null;bookRevision=0;}
-    setPreview(data.preview||null);$(".score-filename").textContent=data.source||"已识别乐谱";$(".score-work").hidden=false;render();if(!skipPersist)persist();
+    if(!hasBound&&replace){bookId=null;bookRevision=0;}
+    setPreview(data.preview||null);$(".score-filename").textContent=data.source||"已识别乐谱";$(".score-work").hidden=false;render();
     status.textContent=[!correction?"练习笔记独立于原谱校对。":"",data.truncated?"模型输出可能截断。":"",...(data.warnings||[])].filter(Boolean).join("；");
   }
   function renderChord(n){
@@ -967,7 +967,7 @@ export function openScore(mode="correction",courseContext=null){
     $(".score-reviewed").checked=editor.reviewed.has(measure);$(".score-export").disabled=editor.reviewed.size!==editor.measures;
     $(".score-kern").disabled=!(editor.source.kern||editor.source.originalKern);
   }
-  function changeBar(m){stopPlayback();measure=Math.min(editor.measures,Math.max(1,m));selected=null;render();if(!hasBound)persist();}
+  function changeBar(m){stopPlayback();measure=Math.min(editor.measures,Math.max(1,m));selected=null;render();}
   function change(patch,shift=false){stopPlayback();try{
     const n=editor.note(selected);if(!n)return;
     if("spelling" in patch){Object.assign(patch,parsePitchName(patch.spelling));}
@@ -1022,27 +1022,27 @@ export function openScore(mode="correction",courseContext=null){
   $(".score-copy-group-form").onsubmit=e=>{e.preventDefault();chordAction(()=>{const id=editor.duplicateGroup(selected,$(".score-copy-onset").valueAsNumber);$(".score-copy-group-form").hidden=true;return id;});};
   $(".score-delete").onclick=()=>{stopPlayback();const remaining=editor.chordMembers(selected).find(n=>n._id!==selected)?._id;editor.remove(selected);selected=remaining||null;render();persist();};
   $(".score-reviewed").onchange=e=>{editor.mark(measure,e.target.checked);render();persist();};
-  $(".score-review-next").onclick=()=>{editor.mark(measure,true);if(hasBound)persist();changeBar(measure<editor.measures?measure+1:measure);};
+  $(".score-review-next").onclick=()=>{editor.mark(measure,true);changeBar(measure<editor.measures?measure+1:measure);persist();};
   $(".score-save").onclick=()=>download(correction?"乐谱-校对稿.json":"乐谱-练习稿.json",JSON.stringify(editor.export(),null,2));
   $(".score-export").onclick=()=>{if(editor.reviewed.size===editor.measures)download("乐谱-已校对.json",JSON.stringify(editor.export(),null,2));};
   $(".score-kern").onclick=()=>download("乐谱-模型原始.krn",editor.source.originalKern||editor.source.kern,"text/plain;charset=utf-8");
   $(".score-zoom").onchange=e=>preview.style.width=e.target.value+"%";
-  $(".score-import").onchange=async e=>{const f=e.target.files[0];if(!f)return;if(editor&&!confirm("打开新校对稿将替换当前自动保存的草稿。建议先保存校对稿，是否继续？")){e.target.value="";return;}try{const data=JSON.parse(await f.text());if(!closed)load(data);}catch(err){status.textContent=err.message;}finally{e.target.value="";}};
+  $(".score-import").onchange=async e=>{const f=e.target.files[0];if(!f)return;if(editor&&!confirm("打开新校对稿将替换当前自动保存的草稿。建议先保存校对稿，是否继续？")){e.target.value="";return;}try{const data=JSON.parse(await f.text());if(!closed){load(data,1,{replace:true});persist();}}catch(err){status.textContent=err.message;}finally{e.target.value="";}};
   file.onchange=()=>{const f=file.files[0];page.value=1;page.disabled=!/\.pdf$/i.test(f?.name||"");run.disabled=!f;$(".score-filename").textContent=f?.name||"尚未选择文件";status.textContent="点击识别本页。当前校对稿将在识别成功后替换。";if(!editor&&f&&/^image\//.test(f.type)){setPreview(null);localURL=URL.createObjectURL(f);preview.src=localURL;preview.hidden=false;$(".score-placeholder").hidden=true;}};
   run.onclick=async()=>{
     const f=file.files[0],n=page.valueAsNumber;if(!f||busy)return;
     if(f.size>30*1024*1024||!Number.isInteger(n)||n<1||n>9999){status.textContent="文件最大 30 MB，页码须为正整数。";return;}
     if(editor&&!confirm("识别成功后将替换当前自动保存的草稿。建议先保存校对稿，是否继续？"))return;
     busy=true;run.disabled=file.disabled=page.disabled=$(".score-import").disabled=true;controller=new AbortController();status.textContent="正在本地识别，请稍候…";
-    try{const res=await fetch(`/recognize-score?page=${n}`,{method:"POST",body:f,headers:{"Content-Type":"application/octet-stream"},signal:controller.signal});const data=await res.json();if(!res.ok||data.error)throw Error(data.error||`识别失败（${res.status}）`);if(!closed)load({...data,source:f.name});}
+    try{const res=await fetch(`/recognize-score?page=${n}`,{method:"POST",body:f,headers:{"Content-Type":"application/octet-stream"},signal:controller.signal});const data=await res.json();if(!res.ok||data.error)throw Error(data.error||`识别失败（${res.status}）`);if(!closed){load({...data,source:f.name},1,{replace:true});persist();}}
     catch(e){if(!closed)status.textContent=e.name==="AbortError"?"已停止等待。":e.message;}
     finally{busy=false;if(!closed){run.disabled=file.disabled=$(".score-import").disabled=false;page.disabled=!/\.pdf$/i.test(f.name);}}
   };
   if(hasBound){
-    try{load(courseContext.data,courseContext.initialMeasure||1,true);$(".score-storage").textContent=hasCourse?"课程乐谱已载入":"乐谱册已载入";}
+    try{load(courseContext.data,courseContext.initialMeasure||1);$(".score-storage").textContent=hasCourse?"课程乐谱已载入":"乐谱册已载入";}
     catch(e){status.textContent=e.message||"无法载入乐谱。";}
   }else{
-    try{const saved=JSON.parse(localStorage.getItem(DRAFT)||"null");if(saved?.data){bookId=saved.bookId||null;bookRevision=saved.revision||0;load(saved.data,saved.measure,true);persist();}}
+    try{const saved=JSON.parse(localStorage.getItem(DRAFT)||"null");if(saved?.data){bookId=saved.bookId||null;bookRevision=saved.revision||0;load(saved.data,saved.measure);$(".score-storage").textContent="本机草稿已载入";}}
     catch{status.textContent="无法恢复上次草稿，请打开保存的校对稿。";}
   }
   cleanups.push(()=>{if(practiceRun)finishPractice("已结束练习");capture.stop();player.close();closed=true;controller?.abort();if(localURL)URL.revokeObjectURL(localURL);opened=null;});

@@ -24,8 +24,7 @@ test("S6.2 barlines are hittable without stealing neighbouring heads",()=>{
 test("S6.2 context panel changes with head, rest, slur, key and barline",()=>{
   const doc=fixture.document,index=fixture.index,s=doc.score;
   const headId=Object.keys(s.heads)[0],head=panelFor(doc,index,{status:"hit",kind:"head",objectId:headId,candidates:[]});
-  assert.equal(head.kind,"head");assert.deepEqual(head.common.map(a=>a.label),["改音高","添加同时音","删除此音"]);
-  assert.ok(head.more.some(a=>a.label==="改时值"));
+  assert.equal(head.kind,"head");assert.deepEqual(head.common.map(a=>a.label),["改音高","改时值","添加同时音","删除此音"]);
   assert.doesNotMatch([head.title,head.summary,...head.common.map(a=>a.label),...head.more.map(a=>a.label)].join(" "),/MIDI|midi|obj-/);
   assert.match(head.title,new RegExp(pitchName(s.heads[headId])));
   const slurId=Object.entries(s.relations).find(([,r])=>r.kind==="slur")[0];

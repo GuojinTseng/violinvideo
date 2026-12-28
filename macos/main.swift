@@ -170,7 +170,7 @@ final class Studio: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUID
         guard let url = navigationAction.request.url else { decisionHandler(.cancel); return }
         if url.scheme == "about" || url.scheme == "blob" ||
            (url.host == "127.0.0.1" && url.port == 18310) {
-            decisionHandler(.allow)
+            decisionHandler(navigationAction.shouldPerformDownload ? .download : .allow)
         } else {
             NSWorkspace.shared.open(url)
             decisionHandler(.cancel)

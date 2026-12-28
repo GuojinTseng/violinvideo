@@ -37,7 +37,9 @@ SCORE_V3_STATIC = {
     "/score-v3/validation-test.js": "static/score-v3/validation-test.js",
     "/score-v3/proof-test": "static/score-v3/proof-test.html",
     "/score-v3/proof-test.js": "static/score-v3/proof-test.js",
+    "/score-v3/novice-sample.js": "static/score-v3/novice-sample.js",
     "/score-v3/ui/actions.js": "static/score-v3/ui/actions.js",
+    "/score-v3/ui/course-source.js": "static/score-v3/ui/course-source.js",
     "/score-v3/layout/index.js": "static/score-v3/layout/index.js",
     "/score-v3/layout/scene.js": "static/score-v3/layout/scene.js",
     "/score-v3/layout/beams.js": "static/score-v3/layout/beams.js",
@@ -440,7 +442,8 @@ class Handler(BaseHTTPRequestHandler):
         if path in SCORE_V3_STATIC:
             connect = "'self'" if path in ["/score-v3/storage-test", "/score-v3/render-test", "/score-v3/layout-test", "/score-v3/validation-test", "/score-v3/proof-test"] else "'none'"
             images = " img-src 'self' data: blob:;" if path in ["/score-v3/layout-test", "/score-v3/validation-test", "/score-v3/proof-test"] else ""
-            self.send_header("Content-Security-Policy", f"default-src 'none'; script-src 'self'; style-src 'self'; connect-src {connect};{images} base-uri 'none'; form-action 'none'")
+            media = " media-src 'self';" if path == "/score-v3/proof-test" else ""
+            self.send_header("Content-Security-Policy", f"default-src 'none'; script-src 'self'; style-src 'self'; connect-src {connect};{images}{media} base-uri 'none'; form-action 'none'")
             self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.end_headers()

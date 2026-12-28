@@ -19,11 +19,11 @@ function render() {
   $("rows").replaceChildren(...rows);
   $("empty").hidden = !!rows.length;
 }
-function show(next) {
+function show(next, source) {
   view = next; measure = next.measure ?? 1;
   $("backup").disabled = false;
   $("content").hidden = !next.measures;
-  $("status").textContent = next.label + (next.measures ? " · " + next.measures + " 小节 · " + next.events.length + " 个候选事件" : " · 不尝试降级解析。");
+  $("status").textContent = source + " · " + next.label + (next.measures ? " · " + next.measures + " 小节 · " + next.events.length + " 个候选事件" : " · 不尝试降级解析。");
   if (next.measures) render();
 }
 function fail(error) {
@@ -33,7 +33,7 @@ function fail(error) {
 }
 $("legacy").onclick = () => {
   ++request; backupRaw = null;
-  try { backupRaw = localStorage.getItem(LEGACY_KEY); show(readPreview(backupRaw)); } catch (error) { fail(error); }
+  try { backupRaw = localStorage.getItem(LEGACY_KEY); show(readPreview(backupRaw), "来源：本浏览器 " + location.origin + " 的旧草稿"); } catch (error) { fail(error); }
 };
 $("file").onchange = async () => {
   const f = $("file").files[0], ticket = ++request;
@@ -43,7 +43,7 @@ $("file").onchange = async () => {
     if (f.size > MAX_BYTES) throw Error("文件超过 64 MB。请保留原文件。");
     const bytes = await f.arrayBuffer();
     if (ticket !== request) return;
-    backupRaw = bytes; show(readPreview(new TextDecoder("utf-8", {fatal:true}).decode(bytes)));
+    backupRaw = bytes; show(readPreview(new TextDecoder("utf-8", {fatal:true}).decode(bytes)), "来源：所选文件 " + f.name);
   } catch (error) { if (ticket === request) fail(error); }
   finally { if (ticket === request) $("file").value = ""; }
 };
